@@ -315,7 +315,7 @@ function openScheme(id) {
       <div class="dc-h"><span class="verdict ${s.verdict}">${vLabel(s.verdict)}</span> ${s.name}</div>
       ${s.checklist.map(ci => `<div class="dc-row"><svg class="dc-check" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dc-t">${ci}</span></div>`).join('')}
       <div class="dc-note">${s.note}</div>
-      ${s.verdict==='yes' ? `<button class="dc-cta" onclick="showToast('Reminder laga diya — main aapko guide karunga')">Reminder lagao &amp; checklist do</button><button class="dc-cta ghost" onclick="showToast('Ek tap mein kisi insaan se baat — coming soon')">Kisi insaan se baat karo</button>` : `<button class="dc-cta ghost" onclick="showToast('Details badlein toh main dobara check karunga')">Details badlein toh dobara check karo</button>`}`;
+      ${s.verdict==='yes' ? `<button class="dc-cta" onclick="showToast('Reminder laga diya — main aapko guide karunga')">Reminder lagao &amp; checklist do</button>` : `<button class="dc-cta ghost" onclick="showToast('Details badlein toh main dobara check karunga')">Details badlein toh dobara check karo</button>`}`;
     c.appendChild(card); c.scrollTop = c.scrollHeight;
   }, 500);
 }
