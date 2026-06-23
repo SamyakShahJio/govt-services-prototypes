@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0078ad">
+<title>Bus Sathi — JioBharatIQ</title>
+<link rel="stylesheet" href="shared/jds-tokens.css?v=3">
+<link rel="stylesheet" href="shared/guided-chat.css?v=4">
+<style>
+  body { background: var(--white); } .phone-frame { background: var(--white); }
+  :root { --vert-accent: var(--sparkle-50); --vert-accent-light: var(--sparkle-20); --vert-accent-dark: var(--sparkle-60);
+          --v-accent: var(--sparkle-50); --v-accent-soft: var(--sparkle-20); }
+
+  .top-bar { height: 56px; padding: 0 var(--space-4); display: flex; align-items: center; gap: var(--space-3); background: var(--white); flex-shrink: 0; position: relative; z-index: 30; }
+  .top-bar .icon-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--surface-ghost); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; color: var(--grey-100); }
+  .top-bar .title-area { flex: 1; min-width: 0; }
+  .top-bar .title-area .t1 { font-size: 16px; font-weight: 600; color: var(--grey-100); }
+  .top-bar .title-area .t2 { font-size: 11px; font-weight: 500; color: var(--grey-60); }
+
+  .view { display: none; flex: 1; flex-direction: column; overflow: hidden; } .view.active { display: flex; }
+  .view-body { flex: 1; overflow-y: auto; padding: var(--space-3) 0 var(--space-7); }
+  .section-h { font-size: 11px; font-weight: 600; color: var(--grey-60); letter-spacing: 0.6px; text-transform: uppercase; margin: var(--space-5) var(--space-4) var(--space-3); }
+
+  /* upcoming trip (returning state hero) */
+  .trip-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; border-radius: 16px; padding: 15px 16px; background: linear-gradient(135deg, #004566 0%, #0078ad 95%); color: #fff; position: relative; overflow: hidden; text-align: left; border: none; font-family: var(--font); cursor: pointer; transition: transform 0.15s; }
+  .trip-card:hover { transform: translateY(-2px); }
+  .trip-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 60% at 100% 0%, rgba(255,255,255,0.15) 0%, transparent 60%); }
+  .trip-card .tc-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; opacity: 0.9; margin-bottom: 8px; }
+  .trip-card .tc-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: #5fe6b0; animation: livePulse 1.6s infinite; }
+  @keyframes livePulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .trip-card .tc-route { display: flex; align-items: center; gap: 10px; }
+  .trip-card .tc-city { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+  .trip-card .tc-line { flex: 1; height: 2px; background: rgba(255,255,255,0.4); position: relative; }
+  .trip-card .tc-line::after { content: '🚌'; position: absolute; left: 35%; top: -10px; font-size: 14px; }
+  .trip-card .tc-meta { font-size: 12px; opacity: 0.9; margin-top: 9px; font-weight: 500; }
+  .trip-card .tc-track { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; background: rgba(255,255,255,0.2); padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+  .entry-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: var(--surface-ghost); cursor: pointer; transition: transform 0.15s; text-align: left; border: 1px solid var(--stroke-subtle); font-family: var(--font); }
+  .entry-card:hover { transform: translateY(-2px); border-color: var(--vert-accent); }
+  .entry-card .ec-ic { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; background: var(--vert-accent); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .entry-card .ec-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .entry-card .ec-title { font-size: 15px; font-weight: 600; color: var(--grey-100); }
+  .entry-card .ec-sub { font-size: 12px; font-weight: 500; color: var(--text-low); margin-top: 3px; line-height: 1.35; }
+
+  /* saved passengers + recent routes */
+  .chip-row { display: flex; gap: 8px; overflow-x: auto; padding: 0 var(--space-4) 4px; scrollbar-width: none; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .save-chip { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; border: 1px solid var(--grey-40); border-radius: 999px; padding: 8px 14px; background: #fff; cursor: pointer; font-family: var(--font); transition: all 0.15s; }
+  .save-chip:hover { border-color: var(--vert-accent); }
+  .save-chip .sc-av { width: 24px; height: 24px; border-radius: 50%; background: var(--vert-accent-light); color: var(--vert-accent-dark); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; }
+  .save-chip .sc-n { font-size: 12.5px; font-weight: 600; color: var(--grey-100); }
+  .route-row { display: flex; flex-direction: column; gap: 8px; margin: 0 var(--space-4); }
+  .route-item { display: flex; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid var(--stroke-subtle); border-radius: 12px; background: #fff; cursor: pointer; transition: all 0.15s; font-family: var(--font); text-align: left; }
+  .route-item:hover { border-color: var(--vert-accent); }
+  .route-item .ri-ic { width: 32px; height: 32px; border-radius: 9px; background: var(--vert-accent-light); color: var(--vert-accent-dark); display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+  .route-item .ri-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .route-item .ri-name { font-size: 13.5px; font-weight: 600; color: var(--grey-100); }
+  .route-item .ri-meta { font-size: 11px; color: var(--text-low); font-weight: 500; margin-top: 1px; }
+
+  /* in-chat bus option */
+  .bus-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 14px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); cursor: pointer; transition: all 0.15s; }
+  .bus-card:hover { border-color: var(--vert-accent); transform: translateY(-2px); }
+  .bus-card .bc-top { display: flex; align-items: center; justify-content: space-between; }
+  .bus-card .bc-op { font-size: 13.5px; font-weight: 600; color: var(--grey-100); }
+  .bus-card .bc-price { font-size: 16px; font-weight: 600; color: var(--vert-accent-dark); }
+  .bus-card .bc-time { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+  .bus-card .bc-t { font-size: 15px; font-weight: 600; color: var(--grey-100); }
+  .bus-card .bc-dur { flex: 1; text-align: center; font-size: 10.5px; color: var(--text-low); font-weight: 600; position: relative; }
+  .bus-card .bc-dur::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--grey-40); z-index: 0; }
+  .bus-card .bc-dur span { background: #fff; padding: 0 6px; position: relative; z-index: 1; }
+  .bus-card .bc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+  .bus-card .bc-tag { font-size: 10.5px; font-weight: 600; color: var(--grey-90); background: var(--surface-ghost); padding: 4px 9px; border-radius: 8px; }
+  .bus-card .bc-tag.seats { background: #fde8ea; color: var(--error); }
+  .bus-card .bc-tag.ac { background: var(--sparkle-20); color: var(--sparkle-60); }
+
+  /* seat map */
+  .seat-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 16px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .seat-card .se-h { font-size: 11px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: var(--vert-accent-dark); margin-bottom: 12px; }
+  .seat-deck { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .seat-deck .gap { grid-column: 3; }
+  .seat { aspect-ratio: 1; border-radius: 8px; border: 1.5px solid var(--grey-40); background: #fff; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: var(--text-low); cursor: pointer; font-family: var(--font); transition: all 0.12s; }
+  .seat.taken { background: var(--surface-moderate); border-color: var(--surface-moderate); color: var(--text-disabled); cursor: default; }
+  .seat.ladies { border-color: #d36ba6; color: #b03b7d; }
+  .seat.sel { background: var(--vert-accent); border-color: var(--vert-accent); color: #fff; }
+  .seat-legend { display: flex; gap: 14px; margin-top: 12px; font-size: 10.5px; color: var(--text-low); font-weight: 500; }
+  .seat-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .seat-legend i { width: 11px; height: 11px; border-radius: 3px; border: 1.5px solid var(--grey-40); }
+  .seat-legend i.sel { background: var(--vert-accent); border-color: var(--vert-accent); }
+  .seat-legend i.taken { background: var(--surface-moderate); border-color: var(--surface-moderate); }
+  .seat-legend i.ladies { border-color: #d36ba6; }
+  .seat-cta { width: 100%; margin-top: 14px; background: var(--vert-accent); color: #fff; border: none; border-radius: 999px; padding: 12px; font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .seat-cta:disabled { opacity: 0.5; }
+
+  /* pay + ticket */
+  .pay-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 16px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .pay-card .pc-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; color: var(--grey-90); }
+  .pay-card .pc-row.total { font-size: 15px; font-weight: 600; color: var(--grey-100); border-top: 1px solid var(--stroke-minimal); margin-top: 6px; padding-top: 10px; }
+  .pay-card .pc-upi { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 11px; background: var(--surface-ghost); border-radius: 12px; }
+  .pay-card .pc-upi .pu-ic { width: 34px; height: 34px; border-radius: 9px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .pay-card .pc-upi .pu-t { flex: 1; font-size: 12.5px; font-weight: 600; color: var(--grey-100); display: flex; flex-direction: column; }
+  .pay-card .pc-upi .pu-s { font-size: 11px; color: var(--text-low); }
+  .pay-card .pc-pay { width: 100%; margin-top: 14px; background: var(--vert-accent); color: #fff; border: none; border-radius: 999px; padding: 13px; font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+  .ticket-card { align-self: stretch; background: linear-gradient(135deg, #ecf7ff 0%, #fff 100%); border: 1px solid var(--sparkle-40); border-radius: 16px; padding: 16px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .ticket-card .tk-h { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--success); margin-bottom: 10px; }
+  .ticket-card .tk-route { font-size: 16px; font-weight: 600; color: var(--grey-100); }
+  .ticket-card .tk-meta { font-size: 12px; color: var(--text-low); font-weight: 500; margin-top: 3px; }
+  .ticket-card .tk-pnr { display: flex; gap: 16px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--sparkle-40); }
+  .ticket-card .tk-pnr div { font-size: 11px; color: var(--text-low); }
+  .ticket-card .tk-pnr b { display: block; font-size: 13.5px; color: var(--grey-100); margin-top: 2px; }
+  .ticket-card .tk-actions { display: flex; gap: 8px; margin-top: 13px; }
+  .ticket-card .tk-btn { flex: 1; border: 1px solid var(--sparkle-40); background: #fff; border-radius: 999px; padding: 9px; font-family: var(--font); font-size: 12px; font-weight: 600; color: var(--vert-accent-dark); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .ticket-card .tk-btn.wa { background: #25d366; border-color: #25d366; color: #fff; }
+
+  /* live tracking */
+  .track-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 0; margin: 4px 0 8px; box-shadow: var(--shadow-sm); overflow: hidden; }
+  .track-map { height: 130px; background: linear-gradient(135deg, #d8effe 0%, #ecf7ff 100%); position: relative; display: flex; align-items: center; justify-content: center; }
+  .track-map .tm-road { position: absolute; left: 12%; right: 12%; top: 50%; height: 3px; background: repeating-linear-gradient(90deg, var(--sparkle-50) 0 10px, transparent 10px 18px); }
+  .track-map .tm-bus { position: absolute; left: 42%; top: calc(50% - 16px); font-size: 26px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+  .track-map .tm-start, .track-map .tm-end { position: absolute; top: calc(50% - 4px); width: 10px; height: 10px; border-radius: 50%; background: var(--sparkle-60); }
+  .track-map .tm-start { left: 11%; } .track-map .tm-end { right: 11%; }
+  .track-body { padding: 14px 16px; }
+  .track-body .tb-eta { font-size: 15px; font-weight: 600; color: var(--grey-100); }
+  .track-body .tb-pos { font-size: 12.5px; color: var(--text-low); font-weight: 500; margin-top: 3px; }
+  .track-body .tb-share { width: 100%; margin-top: 12px; background: #25d366; color: #fff; border: none; border-radius: 999px; padding: 11px; font-family: var(--font); font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(10px); background: var(--grey-100); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: 999px; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 200; max-width: 90%; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (min-width: 600px) { .phone-frame { box-shadow: var(--shadow-lg); border-radius: 32px; margin-top: 24px; height: calc(100vh - 48px); } body { background: var(--surface-moderate); } }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+
+  <!-- HOME -->
+  <div class="view active" id="view-home">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="window.location.href='index.html'" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="title-area"><div class="t1">Bus Sathi</div><div class="t2">State buses, by voice</div></div>
+    </div>
+
+    <div class="view-body">
+      <!-- upcoming booked trip (returning) -->
+      <button class="trip-card" onclick="openTracking()">
+        <div class="tc-tag"><span class="dot"></span>Tomorrow · 6:15 AM · on its way</div>
+        <div class="tc-route"><span class="tc-city">Surat</span><span class="tc-line"></span><span class="tc-city">Patna</span></div>
+        <div class="tc-meta">For Ankit (brother) · UPSRTC AC · seat W3 · ₹120 · ticket on his WhatsApp</div>
+        <span class="tc-track">📍 Track live →</span>
+      </button>
+
+      <button class="entry-card" onclick="openSearch()">
+        <span class="ec-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+        <span class="ec-text"><span class="ec-title">Book a bus</span><span class="ec-sub">Bolo: "Surat se Pune kal subah ki bus" — main 3 best options dhoondh dunga.</span></span>
+      </button>
+
+      <div class="section-h">Travelling for</div>
+      <div class="chip-row">
+        <button class="save-chip" onclick="openSearch()"><span class="sc-av">A</span><span class="sc-n">Me (Asha)</span></button>
+        <button class="save-chip" onclick="openSearch()"><span class="sc-av">AK</span><span class="sc-n">Ankit · brother</span></button>
+        <button class="save-chip" onclick="openSearch()"><span class="sc-av">+</span><span class="sc-n">Add passenger</span></button>
+      </div>
+
+      <div class="section-h">Recent routes</div>
+      <div class="route-row">
+        <button class="route-item" onclick="openSearch()"><span class="ri-ic">🚌</span><span class="ri-t"><span class="ri-name">Surat → Pune</span><span class="ri-meta">Last booked 3 weeks ago · MSRTC + private</span></span></button>
+        <button class="route-item" onclick="openSearch()"><span class="ri-ic">🚌</span><span class="ri-t"><span class="ri-name">Patna → Gaya</span><span class="ri-meta">For Ankit · UPSRTC</span></span></button>
+      </div>
+    </div>
+
+    <div class="gc-input-dock">
+      <div class="gc-input-wrap">
+        <div class="gc-input-text"><input type="text" placeholder='Bolo… "Surat se Pune kal subah ki bus"' readonly onclick="openSearch()"></div>
+        <div class="gc-input-actions">
+          <div class="gc-input-left"><button class="gc-input-icon-btn" aria-label="Add" onclick="openSearch()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11h-7V4a1 1 0 00-2 0v7H4a1 1 0 000 2h7v7a1 1 0 002 0v-7h7a1 1 0 000-2z"/></svg></button></div>
+          <div class="gc-input-right">
+            <button class="gc-input-icon-btn" aria-label="Voice" onclick="openSearch()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1zm-3 10H9a1 1 0 000 2h6a1 1 0 000-2z"/></svg></button>
+            <button class="gc-input-speak-btn" onclick="openSearch()"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1z"/></svg><span>Speak</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="view" id="view-chat">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showView('home')" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="title-area"><div class="t1" id="chat_t1">Bus Sathi</div><div class="t2" id="chat_t2">Finding buses</div></div>
+    </div>
+    <div class="guided-chat" id="chat"></div>
+    <div class="gc-input-dock">
+      <div class="gc-input-wrap">
+        <div class="gc-input-text"><input type="text" placeholder="Reply or ask…" readonly onclick="chatAsk()"></div>
+        <div class="gc-input-actions">
+          <div class="gc-input-left"><button class="gc-input-icon-btn" aria-label="Add" onclick="chatAsk()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11h-7V4a1 1 0 00-2 0v7H4a1 1 0 000 2h7v7a1 1 0 002 0v-7h7a1 1 0 000-2z"/></svg></button></div>
+          <div class="gc-input-right">
+            <button class="gc-input-icon-btn" aria-label="Voice" onclick="chatAsk()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1zm-3 10H9a1 1 0 000 2h6a1 1 0 000-2z"/></svg></button>
+            <button class="gc-input-speak-btn" onclick="chatAsk()"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1z"/></svg><span>Speak</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="shared/icons.js"></script>
+<script src="shared/multimodal.js?v=2"></script>
+<script src="shared/guided-chat.js?v=2"></script>
+<script>
+function showView(name) { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.getElementById('view-' + name).classList.add('active'); const b = document.querySelector('#view-' + name + ' .view-body'); if (b) b.scrollTop = 0; }
+function chat() { return document.getElementById('chat'); }
+function setTitle(a, b) { document.getElementById('chat_t1').textContent = a; document.getElementById('chat_t2').textContent = b; }
+
+const BUSES = [
+  { op:'MSRTC Shivshahi', dep:'5:30', arr:'13:30', dur:'8h 00m', price:'₹520', type:'AC Seater', extra:'Govt · 12 seats left', seatTone:'' },
+  { op:'Purple Travels', dep:'6:15', arr:'13:45', dur:'7h 30m', price:'₹680', type:'AC Sleeper', extra:'Private · 4 seats left', seatTone:'seats' },
+  { op:'MSRTC Hirkani', dep:'7:00', arr:'15:30', dur:'8h 30m', price:'₹410', type:'Non-AC Seater', extra:'Govt · cheapest', seatTone:'' },
+];
+let picked = null, seatSel = null;
+
+function openSearch() {
+  showView('chat'); setTitle('Bus Sathi', 'Surat → Pune · tomorrow AM'); const c = chat(); c.innerHTML = '';
+  window.GC.appendUser(c, 'Surat se Pune kal subah ki bus');
+  window.GC.status(c, 'MSRTC + private operators check kar raha hoon', 1300).then(() => {
+    window.GC.appendAi(c, "Kal subah ke liye yeh 3 sabse achhe option hain — government aur private dono milaake:");
+    setTimeout(() => { BUSES.forEach((b,i) => setTimeout(() => appendBus(c, i), i*300)); }, 500);
+  });
+}
+
+function appendBus(c, i) {
+  const b = BUSES[i];
+  const card = document.createElement('div'); card.className = 'bus-card';
+  card.innerHTML = `
+    <div class="bc-top"><span class="bc-op">${b.op}</span><span class="bc-price">${b.price}</span></div>
+    <div class="bc-time"><span class="bc-t">${b.dep}</span><span class="bc-dur"><span>${b.dur}</span></span><span class="bc-t">${b.arr}</span></div>
+    <div class="bc-tags"><span class="bc-tag ac">${b.type}</span><span class="bc-tag ${b.seatTone}">${b.extra}</span></div>`;
+  card.onclick = () => pickBus(i);
+  c.appendChild(card); c.scrollTop = c.scrollHeight;
+}
+
+function pickBus(i) {
+  picked = BUSES[i]; const c = chat();
+  window.GC.appendUser(c, picked.op + ' wali, ' + picked.dep + ' AM');
+  window.GC.appendAi(c, `${picked.op} chuni — ${picked.dep} AM, ${picked.price}. Seat boliye ("window, aage ki taraf") ya niche se chuno. Ankit ke liye book ho rahi hai, toh gents seat chahiye:`);
+  setTimeout(() => buildSeats(c), 500);
+}
+
+function buildSeats(c) {
+  const card = document.createElement('div'); card.className = 'seat-card';
+  // 5-col grid: cols 1,2 = left pair, col 3 = aisle, cols 4,5 = right pair
+  const taken = new Set([1,2,7,12,13,18]); const ladies = new Set([5,10]);
+  let cells = '';
+  let n = 1;
+  for (let row = 0; row < 5; row++) {
+    for (let col = 0; col < 5; col++) {
+      if (col === 2) { cells += `<div class="gap"></div>`; continue; }
+      const id = n++;
+      const label = (col < 2 ? 'W' : 'A') + id;
+      let cls = 'seat';
+      if (taken.has(id)) cls += ' taken';
+      else if (ladies.has(id)) cls += ' ladies';
+      cells += `<button class="${cls}" data-id="${id}" ${taken.has(id)?'disabled':''}>${col===0||col===4?'W':id}</button>`;
+    }
+  }
+  card.innerHTML = `<div class="se-h">🚌 ${picked.op} · pick a seat</div><div class="seat-deck">${cells}</div>
+    <div class="seat-legend"><span><i class="sel"></i>Selected</span><span><i></i>Available</span><span><i class="ladies"></i>Ladies</span><span><i class="taken"></i>Taken</span></div>
+    <button class="seat-cta" disabled>Pick a seat to continue</button>`;
+  c.appendChild(card); c.scrollTop = c.scrollHeight;
+  const cta = card.querySelector('.seat-cta');
+  card.querySelectorAll('.seat:not(.taken)').forEach(s => s.onclick = () => {
+    card.querySelectorAll('.seat').forEach(x => x.classList.remove('sel'));
+    s.classList.add('sel'); seatSel = s.dataset.id;
+    cta.disabled = false; cta.textContent = `Seat ${seatSel} chuni → continue`;
+  });
+  cta.onclick = () => { if (seatSel) showPay(c); };
+}
+
+function showPay(c) {
+  window.GC.appendUser(c, 'Seat ' + seatSel + ', window');
+  window.GC.appendAi(c, "Ankit ki saved details laga di. Bas pay karna baaki — JioPay UPI se ek tap:");
+  setTimeout(() => {
+    const card = document.createElement('div'); card.className = 'pay-card';
+    card.innerHTML = `
+      <div class="pc-row"><span>${picked.op} · ${picked.dep} AM</span><span>${picked.price}</span></div>
+      <div class="pc-row"><span>Seat ${seatSel} (window)</span><span>—</span></div>
+      <div class="pc-row"><span>Passenger: Ankit Kumar</span><span>—</span></div>
+      <div class="pc-row total"><span>Total</span><span>${picked.price}</span></div>
+      <div class="pc-upi"><span class="pu-ic">💳</span><span class="pu-t">JioPay UPI<span class="pu-s">asha@jiopay · biometric confirm</span></span></div>
+      <button class="pc-pay" id="payBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a4 4 0 00-4 4v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-2V5a4 4 0 00-4-4zm-2 7V5a2 2 0 114 0v3z"/></svg>Pay ${picked.price} with JioPay</button>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+    card.querySelector('#payBtn').onclick = () => {
+      card.querySelector('#payBtn').textContent = 'Confirming…'; card.querySelector('#payBtn').disabled = true;
+      window.GC.status(c, 'Booking confirm ho raha hai', 1300).then(() => showTicket(c));
+    };
+  }, 500);
+}
+
+function showTicket(c) {
+  window.GC.appendAi(c, "Ho gaya — 11 second mein! Ticket bhej diya Ankit ke WhatsApp pe aur DigiLocker + MyJio mein bhi save hai. 🎉");
+  setTimeout(() => {
+    const card = document.createElement('div'); card.className = 'ticket-card';
+    card.innerHTML = `
+      <div class="tk-h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>E-ticket confirmed</div>
+      <div class="tk-route">Surat → Pune</div>
+      <div class="tk-meta">${picked.op} · Tomorrow ${picked.dep} AM · Seat ${seatSel} · Ankit Kumar</div>
+      <div class="tk-pnr"><div>PNR<b>MH4827193</b></div><div>Boarding<b>Surat Central</b></div><div>Fare<b>${picked.price}</b></div></div>
+      <div class="tk-actions"><button class="tk-btn wa" onclick="showToast('Shared to Ankit on WhatsApp')"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 00-7.8 13.5L3 21l4.7-1.2A9 9 0 1012 3z"/></svg>Share</button><button class="tk-btn" onclick="openTracking()">📍 Track live</button><button class="tk-btn" onclick="showToast('Saved to DigiLocker')">DigiLocker</button></div>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+  }, 500);
+}
+
+function openTracking() {
+  showView('chat'); setTitle('Bus Sathi', 'Live tracking'); const c = chat(); c.innerHTML = '';
+  window.GC.appendUser(c, 'Bus kahaan tak aayi?');
+  window.GC.status(c, 'GSRTC live GPS feed le raha hoon', 1100).then(() => {
+    window.GC.appendAi(c, "Bus abhi chal rahi hai — yeh live position hai:");
+    setTimeout(() => {
+      const card = document.createElement('div'); card.className = 'track-card';
+      card.innerHTML = `
+        <div class="track-map"><div class="tm-road"></div><span class="tm-start"></span><span class="tm-bus">🚌</span><span class="tm-end"></span></div>
+        <div class="track-body">
+          <div class="tb-eta">Reaching Patna ~ 1:10 PM (on time)</div>
+          <div class="tb-pos">Crossed Varanasi · 142 km to go · speed 58 km/h</div>
+          <button class="tb-share" onclick="showToast('ETA auto-shared to Parivar Chat')"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 00-7.8 13.5L3 21l4.7-1.2A9 9 0 1012 3z"/></svg>Share ETA with family in Patna</button>
+        </div>`;
+      c.appendChild(card); c.scrollTop = c.scrollHeight;
+      setTimeout(() => window.GC.appendAi(c, "Main Ankit ke pahunchne ka time aapke Parivar Chat mein auto-update karta rahunga — phone karne ki zaroorat nahi. 👍"), 600);
+    }, 500);
+  });
+}
+
+function chatAsk() {
+  const c = chat();
+  window.GC.appendUser(c, 'Cancel karna pade toh?');
+  setTimeout(() => window.GC.appendAi(c, "Ek hi baat mein ho jayega — cancellation par penalty main pehle hi bata dunga, refund JioPay se wapas aa jayega, aur chaaho toh usi waqt dobara book bhi kar sakte ho. redBus ki tarah 4 screen nahi. 🙂"), 500);
+}
+
+function showToast(t) { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => e.classList.remove('show'), 2200); }
+
+(function init() {
+  if (window.JDS && window.JDS.renderIcons) window.JDS.renderIcons();
+  const q = (new URLSearchParams(location.search).get('q') || '').toLowerCase();
+  if (q.includes('track')) setTimeout(openTracking, 200);
+  else if (q) setTimeout(openSearch, 200);
+})();
+</script>
+</body>
+</html>

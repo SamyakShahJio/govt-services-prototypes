@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0078ad">
+<title>Rail Sathi — JioBharatIQ</title>
+<link rel="stylesheet" href="shared/jds-tokens.css?v=3">
+<link rel="stylesheet" href="shared/guided-chat.css?v=4">
+<style>
+  body { background: var(--white); } .phone-frame { background: var(--white); }
+  :root { --vert-accent: var(--sparkle-50); --vert-accent-light: var(--sparkle-20); --vert-accent-dark: var(--sparkle-60);
+          --v-accent: var(--sparkle-50); --v-accent-soft: var(--sparkle-20); }
+
+  .top-bar { height: 56px; padding: 0 var(--space-4); display: flex; align-items: center; gap: var(--space-3); background: var(--white); flex-shrink: 0; position: relative; z-index: 30; }
+  .top-bar .icon-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--surface-ghost); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; color: var(--grey-100); }
+  .top-bar .title-area { flex: 1; min-width: 0; }
+  .top-bar .title-area .t1 { font-size: 16px; font-weight: 600; color: var(--grey-100); }
+  .top-bar .title-area .t2 { font-size: 11px; font-weight: 500; color: var(--grey-60); }
+
+  .view { display: none; flex: 1; flex-direction: column; overflow: hidden; } .view.active { display: flex; }
+  .view-body { flex: 1; overflow-y: auto; padding: var(--space-3) 0 var(--space-7); }
+  .section-h { font-size: 11px; font-weight: 600; color: var(--grey-60); letter-spacing: 0.6px; text-transform: uppercase; margin: var(--space-5) var(--space-4) var(--space-3); }
+
+  /* active journey (returning hero) */
+  .journey-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; border-radius: 16px; padding: 16px; background: linear-gradient(135deg, #004566 0%, #0078ad 95%); color: #fff; position: relative; overflow: hidden; text-align: left; border: none; font-family: var(--font); cursor: pointer; transition: transform 0.15s; }
+  .journey-card:hover { transform: translateY(-2px); }
+  .journey-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 60% at 100% 0%, rgba(255,255,255,0.15) 0%, transparent 60%); }
+  .journey-card .jc-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; opacity: 0.92; margin-bottom: 8px; }
+  .journey-card .jc-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: #5fe6b0; animation: livePulse 1.6s infinite; }
+  @keyframes livePulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .journey-card .jc-train { font-size: 16px; font-weight: 600; letter-spacing: -0.2px; }
+  .journey-card .jc-route { font-size: 12.5px; opacity: 0.9; margin-top: 2px; font-weight: 500; }
+  .journey-card .jc-stat { display: flex; gap: 18px; margin-top: 13px; }
+  .journey-card .jc-stat div { font-size: 10.5px; opacity: 0.8; }
+  .journey-card .jc-stat b { display: block; font-size: 14px; font-weight: 600; opacity: 1; margin-top: 2px; }
+  .journey-card .jc-track { display: inline-flex; align-items: center; gap: 6px; margin-top: 13px; background: rgba(255,255,255,0.2); padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+  .entry-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: var(--surface-ghost); cursor: pointer; transition: transform 0.15s; text-align: left; border: 1px solid var(--stroke-subtle); font-family: var(--font); }
+  .entry-card:hover { transform: translateY(-2px); border-color: var(--vert-accent); }
+  .entry-card .ec-ic { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; background: var(--vert-accent); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .entry-card .ec-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .entry-card .ec-title { font-size: 15px; font-weight: 600; color: var(--grey-100); }
+  .entry-card .ec-sub { font-size: 12px; font-weight: 500; color: var(--text-low); margin-top: 3px; line-height: 1.35; }
+
+  .recent-list { margin: 0 var(--space-4); display: flex; flex-direction: column; gap: 8px; }
+  .recent-row { display: flex; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid var(--stroke-subtle); border-radius: 12px; background: #fff; cursor: pointer; transition: all 0.15s; font-family: var(--font); text-align: left; }
+  .recent-row:hover { border-color: var(--vert-accent); }
+  .recent-row .rr-ic { width: 32px; height: 32px; border-radius: 9px; background: var(--vert-accent-light); color: var(--vert-accent-dark); display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+  .recent-row .rr-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .recent-row .rr-name { font-size: 13.5px; font-weight: 600; color: var(--grey-100); }
+  .recent-row .rr-meta { font-size: 11px; color: var(--text-low); font-weight: 500; margin-top: 2px; }
+
+  /* status timeline */
+  .status-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 16px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .status-card .st-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .status-card .st-train { font-size: 14px; font-weight: 600; color: var(--grey-100); }
+  .status-card .st-late { font-size: 11px; font-weight: 600; color: var(--warning); background: rgba(240,109,15,0.1); padding: 3px 9px; border-radius: 999px; }
+  .status-card .st-line { margin-top: 12px; }
+  .st-stop { display: flex; gap: 12px; position: relative; padding-bottom: 16px; }
+  .st-stop:last-child { padding-bottom: 0; }
+  .st-stop .st-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--grey-40); background: #fff; flex-shrink: 0; margin-top: 2px; z-index: 1; }
+  .st-stop::before { content: ''; position: absolute; left: 6px; top: 14px; bottom: -2px; width: 2px; background: var(--grey-40); }
+  .st-stop:last-child::before { display: none; }
+  .st-stop.done .st-dot { background: var(--vert-accent); border-color: var(--vert-accent); }
+  .st-stop.done::before { background: var(--vert-accent); }
+  .st-stop.now .st-dot { border-color: var(--vert-accent); box-shadow: 0 0 0 4px var(--sparkle-20); animation: pulseDot 1.6s infinite; }
+  @keyframes pulseDot { 0%,100%{box-shadow:0 0 0 4px var(--sparkle-20);} 50%{box-shadow:0 0 0 7px rgba(0,120,173,0.08);} }
+  .st-stop .st-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .st-stop .st-name { font-size: 13px; font-weight: 600; color: var(--grey-100); }
+  .st-stop.now .st-name { color: var(--vert-accent-dark); }
+  .st-stop .st-time { font-size: 11px; color: var(--text-low); font-weight: 500; margin-top: 1px; }
+  .status-card .st-share { width: 100%; margin-top: 6px; background: #25d366; color: #fff; border: none; border-radius: 999px; padding: 11px; font-family: var(--font); font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+  /* coach/platform */
+  .coach-card { align-self: stretch; background: var(--sparkle-20); border: 1px solid var(--sparkle-40); border-radius: 16px; padding: 16px; margin: 4px 0 8px; display: flex; gap: 14px; align-items: center; }
+  .coach-card .co-big { text-align: center; flex-shrink: 0; }
+  .coach-card .co-big .cb-v { font-size: 24px; font-weight: 700; color: var(--vert-accent-dark); line-height: 1; }
+  .coach-card .co-big .cb-l { font-size: 10px; font-weight: 600; color: var(--text-low); text-transform: uppercase; letter-spacing: 0.4px; margin-top: 3px; }
+  .coach-card .co-div { width: 1px; align-self: stretch; background: var(--sparkle-40); }
+  .coach-card .co-t { font-size: 12.5px; color: var(--grey-90); line-height: 1.5; }
+  .coach-card .co-t b { color: var(--vert-accent-dark); }
+
+  /* meal card */
+  .meal-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 14px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .meal-card .me-top { display: flex; align-items: center; gap: 11px; }
+  .meal-card .me-emoji { width: 40px; height: 40px; border-radius: 11px; background: #e6f7e6; display: flex; align-items: center; justify-content: center; font-size: 21px; flex-shrink: 0; }
+  .meal-card .me-h { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .meal-card .me-name { font-size: 14px; font-weight: 600; color: var(--grey-100); }
+  .meal-card .me-meta { font-size: 11.5px; color: var(--text-low); font-weight: 500; margin-top: 2px; }
+  .meal-card .me-price { font-size: 16px; font-weight: 600; color: var(--success); flex-shrink: 0; }
+  .meal-card .me-deliver { font-size: 11.5px; color: var(--grey-90); background: var(--surface-ghost); border-radius: 10px; padding: 9px 11px; margin-top: 11px; line-height: 1.4; }
+  .meal-card .me-order { width: 100%; margin-top: 11px; background: var(--vert-accent); color: #fff; border: none; border-radius: 999px; padding: 12px; font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer; }
+
+  /* out-of-scope note */
+  .scope-note { align-self: stretch; background: var(--surface-ghost); border-radius: 12px; padding: 11px 13px; margin: 2px 0 6px; font-size: 11.5px; color: var(--text-low); font-weight: 500; line-height: 1.45; }
+
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(10px); background: var(--grey-100); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: 999px; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 200; max-width: 90%; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (min-width: 600px) { .phone-frame { box-shadow: var(--shadow-lg); border-radius: 32px; margin-top: 24px; height: calc(100vh - 48px); } body { background: var(--surface-moderate); } }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+
+  <!-- HOME -->
+  <div class="view active" id="view-home">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="window.location.href='index.html'" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="title-area"><div class="t1">Rail Sathi</div><div class="t2">Your journey companion</div></div>
+    </div>
+
+    <div class="view-body">
+      <!-- active journey (returning hero) -->
+      <button class="journey-card" onclick="openStatus()">
+        <div class="jc-tag"><span class="dot"></span>Live · on the way</div>
+        <div class="jc-train">Charminar Express · 12760</div>
+        <div class="jc-route">Hyderabad → Chennai · PNR 8424 631 905</div>
+        <div class="jc-stat">
+          <div>Coach / Berth<b>S7 · 32 (LB)</b></div>
+          <div>Status<b>35 min late</b></div>
+          <div>Arrival<b>7:50 AM</b></div>
+        </div>
+        <span class="jc-track">📍 Live status &amp; more →</span>
+      </button>
+
+      <button class="entry-card" onclick="openStatus(true)">
+        <span class="ec-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+        <span class="ec-text"><span class="ec-title">Track a train or PNR</span><span class="ec-sub">"Train abhi kahaan hai?", coach, platform, meals — bolo, sab ek jagah.</span></span>
+      </button>
+
+      <div class="section-h">Saved trains</div>
+      <div class="recent-list">
+        <button class="recent-row" onclick="openStatus(true)"><span class="rr-ic">🚆</span><span class="rr-text"><span class="rr-name">Pushpak Express · 12533</span><span class="rr-meta">Lucknow → Mumbai · runs daily</span></span></button>
+        <button class="recent-row" onclick="openStatus(true)"><span class="rr-ic">🚆</span><span class="rr-text"><span class="rr-name">Charminar Express · 12760</span><span class="rr-meta">Hyderabad → Chennai · today</span></span></button>
+      </div>
+    </div>
+
+    <div class="gc-input-dock">
+      <div class="gc-input-wrap">
+        <div class="gc-input-text"><input type="text" placeholder='Bolo… "train abhi kahaan hai?"' readonly onclick="openStatus(true)"></div>
+        <div class="gc-input-actions">
+          <div class="gc-input-left"><button class="gc-input-icon-btn" aria-label="Add" onclick="openStatus(true)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11h-7V4a1 1 0 00-2 0v7H4a1 1 0 000 2h7v7a1 1 0 002 0v-7h7a1 1 0 000-2z"/></svg></button></div>
+          <div class="gc-input-right">
+            <button class="gc-input-icon-btn" aria-label="Voice" onclick="openStatus(true)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1zm-3 10H9a1 1 0 000 2h6a1 1 0 000-2z"/></svg></button>
+            <button class="gc-input-speak-btn" onclick="openStatus(true)"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1z"/></svg><span>Speak</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="view" id="view-chat">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showView('home')" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="title-area"><div class="t1">Charminar Express</div><div class="t2">Hyderabad → Chennai · live</div></div>
+    </div>
+    <div class="guided-chat" id="chat"></div>
+    <div class="gc-input-dock">
+      <div class="gc-input-wrap">
+        <div class="gc-input-text"><input type="text" placeholder="Reply or ask about your journey…" readonly onclick="chatAsk()"></div>
+        <div class="gc-input-actions">
+          <div class="gc-input-left"><button class="gc-input-icon-btn" aria-label="Add" onclick="chatAsk()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11h-7V4a1 1 0 00-2 0v7H4a1 1 0 000 2h7v7a1 1 0 002 0v-7h7a1 1 0 000-2z"/></svg></button></div>
+          <div class="gc-input-right">
+            <button class="gc-input-icon-btn" aria-label="Voice" onclick="chatAsk()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1zm-3 10H9a1 1 0 000 2h6a1 1 0 000-2z"/></svg></button>
+            <button class="gc-input-speak-btn" onclick="chatAsk()"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1z"/></svg><span>Speak</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="shared/icons.js"></script>
+<script src="shared/multimodal.js?v=2"></script>
+<script src="shared/guided-chat.js?v=2"></script>
+<script>
+function showView(name) { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.getElementById('view-' + name).classList.add('active'); const b = document.querySelector('#view-' + name + ' .view-body'); if (b) b.scrollTop = 0; }
+function chat() { return document.getElementById('chat'); }
+
+const STOPS = [
+  { name:'Hyderabad Deccan', time:'Dep 6:50 PM · on time', state:'done' },
+  { name:'Kurnool City', time:'Passed 9:32 PM', state:'done' },
+  { name:'Renigunta Jn', time:'Now · 35 min late', state:'now' },
+  { name:'Katpadi Jn', time:'ETA 6:15 AM', state:'' },
+  { name:'Chennai Central', time:'ETA 7:50 AM', state:'' },
+];
+
+function openStatus(fresh) {
+  showView('chat'); const c = chat(); c.innerHTML = '';
+  window.GC.appendUser(c, 'Train abhi kahaan hai?');
+  window.GC.status(c, 'NTES + partner feeds se live position le raha hoon', 1200).then(() => {
+    window.GC.appendAi(c, "Aapki train Renigunta Junction par hai — 35 minute late, Chennai Central 7:50 AM pahunchegi. Uncle ko bata doon?");
+    setTimeout(() => {
+      const card = document.createElement('div'); card.className = 'status-card';
+      card.innerHTML = `
+        <div class="st-h"><span class="st-train">Charminar Express · 12760</span><span class="st-late">35 min late</span></div>
+        <div class="st-line">${STOPS.map(s => `<div class="st-stop ${s.state}"><span class="st-dot"></span><span class="st-info"><span class="st-name">${s.name}</span><span class="st-time">${s.time}</span></span></div>`).join('')}</div>
+        <button class="st-share" onclick="shareETA()"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 00-7.8 13.5L3 21l4.7-1.2A9 9 0 1012 3z"/></svg>Share updated ETA with family</button>`;
+      c.appendChild(card); c.scrollTop = c.scrollHeight;
+      setTimeout(() => offerMore(c), 600);
+    }, 500);
+  });
+}
+
+function offerMore(c) {
+  window.GC.appendChips(c, [
+    { text: '🍱 Aage healthy khana milega?' },
+    { text: '🚪 Coach &amp; platform kahaan?' },
+    { text: '⏰ Pahunchne par jaga dena' },
+  ], (chip) => {
+    const clean = chip.text.replace(/^[^\s]+\s/, '');
+    window.GC.appendUser(c, clean);
+    if (chip.text.includes('khana')) showMeal(c);
+    else if (chip.text.includes('Coach')) showCoach(c);
+    else showWake(c);
+  });
+}
+
+function showMeal(c) {
+  window.GC.appendAi(c, "Aapke route par Katpadi Jn 6:15 AM pe ek veg option milta hai — portion-friendly, low-oil:");
+  setTimeout(() => {
+    const card = document.createElement('div'); card.className = 'meal-card';
+    card.innerHTML = `
+      <div class="me-top"><span class="me-emoji">🥗</span><span class="me-h"><span class="me-name">Jain Pulao + Dal + Salad</span><span class="me-meta">RailRestro · Katpadi Jn · veg · low-oil</span></span><span class="me-price">₹220</span></div>
+      <div class="me-deliver">Coach S7, berth 32 par seat tak deliver hoga — ek uniformed runner aapko de dega. Katpadi se pehle order lock ho jayega.</div>
+      <button class="me-order" onclick="orderMeal()">Order — pay ₹220 with JioPay</button>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+  }, 500);
+}
+
+function orderMeal() {
+  const c = chat();
+  window.GC.status(c, 'Order place aur JioPay UPI confirm kar raha hoon', 1300).then(() => {
+    window.GC.appendAi(c, "Order ho gaya! Katpadi pe S7 berth 32 par mil jayega. Receipt MyJio mein hai. Bon appétit 🙂");
+  });
+}
+
+function showCoach(c) {
+  window.GC.appendAi(c, "Yeh raha — Chennai pe utarne se pehle yaad rakhna:");
+  setTimeout(() => {
+    const card = document.createElement('div'); card.className = 'coach-card';
+    card.innerHTML = `
+      <div class="co-big"><div class="cb-v">S7</div><div class="cb-l">Coach</div></div>
+      <div class="co-div"></div>
+      <div class="co-big"><div class="cb-v">3</div><div class="cb-l">Platform</div></div>
+      <div class="co-div"></div>
+      <div class="co-t">Berth <b>32 (Lower)</b>. Chennai Central par coach S7 platform 3 ke <b>uttar (north) end</b> mein rukega — bag pehle se taiyaar rakhna.</div>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+    setTimeout(() => offerMore(c), 600);
+  }, 500);
+}
+
+function showWake(c) {
+  window.GC.appendAi(c, "Set kar diya — 7:00 AM par main aapko Telugu mein call karunga: \"50 minute baad station — coach S7 platform 3 ke uttar end mein.\" Aaram se so jaiye, main jaga dunga. 🌙");
+  setTimeout(() => {
+    const note = document.createElement('div'); note.className = 'scope-note';
+    note.textContent = 'Rail Sathi aapki poori journey ke saath rehta hai — PNR, status, coach, platform, khana aur family share. Ticket booking IRCTC par hi hoti hai (Aadhaar-OTP zaroori), woh main nahi karta.';
+    c.appendChild(note); c.scrollTop = c.scrollHeight;
+  }, 600);
+}
+
+function shareETA() {
+  const c = chat();
+  window.GC.appendUser(c, 'Haan, uncle ko bata do');
+  window.GC.status(c, 'Parivar Chat mein ETA bhej raha hoon', 1000).then(() => {
+    window.GC.appendAi(c, "Bhej diya — uncle ko updated 7:50 AM ka time mil gaya, woh ghar se late niklenge. Main har badlav par auto-update karta rahunga. 👍");
+    setTimeout(() => offerMore(c), 500);
+  });
+}
+
+function chatAsk() {
+  const c = chat();
+  window.GC.appendUser(c, 'Train book kar sakte ho?');
+  setTimeout(() => window.GC.appendAi(c, "Booking IRCTC par hi hoti hai — Aadhaar-OTP zaroori hai (Oct 2025 se), isliye woh main nahi karta. Par journey ki har baaki cheez — PNR, status, coach, platform, khana, family share — main sambhaal leta hoon. 🚆"), 500);
+}
+
+function showToast(t) { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => e.classList.remove('show'), 2200); }
+
+(function init() {
+  if (window.JDS && window.JDS.renderIcons) window.JDS.renderIcons();
+  const q = (new URLSearchParams(location.search).get('q') || '').toLowerCase();
+  if (q) setTimeout(() => openStatus(true), 200);
+})();
+</script>
+</body>
+</html>

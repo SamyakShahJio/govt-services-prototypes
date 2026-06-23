@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#00ad8b">
+<title>Yuvaan — JioBharatIQ</title>
+<link rel="stylesheet" href="shared/jds-tokens.css?v=3">
+<link rel="stylesheet" href="shared/guided-chat.css?v=4">
+<style>
+  body { background: var(--white); } .phone-frame { background: var(--white); }
+  :root { --vert-accent: var(--secondary-50); --vert-accent-light: var(--secondary-20); --vert-accent-dark: var(--secondary-60);
+          --v-accent: var(--secondary-50); --v-accent-soft: var(--secondary-20); }
+
+  .top-bar { height: 56px; padding: 0 var(--space-4); display: flex; align-items: center; gap: var(--space-3); background: var(--white); flex-shrink: 0; position: relative; z-index: 30; }
+  .top-bar .icon-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--surface-ghost); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; color: var(--grey-100); }
+  .top-bar .title-area { flex: 1; min-width: 0; }
+  .top-bar .title-area .t1 { font-size: 16px; font-weight: 600; color: var(--grey-100); }
+  .top-bar .title-area .t2 { font-size: 11px; font-weight: 500; color: var(--grey-60); }
+
+  .view { display: none; flex: 1; flex-direction: column; overflow: hidden; } .view.active { display: flex; }
+  .view-body { flex: 1; overflow-y: auto; padding: var(--space-3) 0 var(--space-7); }
+  .section-h { font-size: 11px; font-weight: 600; color: var(--grey-60); letter-spacing: 0.6px; text-transform: uppercase; margin: var(--space-5) var(--space-4) var(--space-3); }
+
+  .profile-bar { display: flex; align-items: center; gap: 10px; margin: var(--space-3) var(--space-4) 0; padding: 11px 13px; border: 1px solid var(--stroke-subtle); border-radius: 14px; }
+  .profile-bar .pb-av { width: 38px; height: 38px; border-radius: 50%; background: var(--vert-accent-light); color: var(--vert-accent-dark); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; flex-shrink: 0; }
+  .profile-bar .pb-text { flex: 1; min-width: 0; }
+  .profile-bar .pb-name { font-size: 14px; font-weight: 600; color: var(--grey-100); }
+  .profile-bar .pb-meta { font-size: 11.5px; color: var(--text-low); font-weight: 500; margin-top: 1px; }
+  .profile-bar .pb-edit { font-size: 11.5px; font-weight: 600; color: var(--vert-accent-dark); background: none; border: none; cursor: pointer; font-family: var(--font); flex-shrink: 0; }
+
+  /* eligibility verdict (returning) */
+  .verdict-card { margin: var(--space-3) var(--space-4) 0; border-radius: 16px; padding: 15px 16px; background: linear-gradient(135deg, #014c3b 0%, #00ad8b 95%); color: #fff; position: relative; overflow: hidden; }
+  .verdict-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 60% at 100% 0%, rgba(255,255,255,0.15) 0%, transparent 60%); }
+  .verdict-card .vc-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; opacity: 0.9; margin-bottom: 6px; }
+  .verdict-card .vc-check { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.2); display: inline-flex; align-items: center; justify-content: center; }
+  .verdict-card h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.2px; }
+  .verdict-card p { font-size: 12.5px; opacity: 0.92; line-height: 1.4; margin-top: 5px; }
+
+  /* in-progress application (light history) */
+  .resume-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; display: flex; align-items: center; gap: 13px; padding: 14px; border-radius: 14px; border: 1px solid var(--stroke-subtle); background: var(--surface-default); cursor: pointer; transition: all 0.15s; text-align: left; font-family: var(--font); }
+  .resume-card:hover { border-color: var(--vert-accent); transform: translateY(-2px); }
+  .resume-card .rc-logo { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; background: var(--vert-accent-light); color: var(--vert-accent-dark); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .resume-card .rc-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .resume-card .rc-co { font-size: 14px; font-weight: 600; color: var(--grey-100); }
+  .resume-card .rc-meta { font-size: 11.5px; color: var(--text-low); font-weight: 500; margin-top: 2px; }
+  .resume-card .rc-prog { height: 5px; border-radius: 3px; background: var(--surface-ghost); margin-top: 8px; overflow: hidden; }
+  .resume-card .rc-fill { height: 100%; background: var(--vert-accent); border-radius: 3px; }
+
+  .entry-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: var(--surface-ghost); cursor: pointer; transition: transform 0.15s; text-align: left; border: 1px solid var(--stroke-subtle); font-family: var(--font); }
+  .entry-card:hover { transform: translateY(-2px); border-color: var(--vert-accent); }
+  .entry-card .ec-ic { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; background: var(--vert-accent); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .entry-card .ec-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .entry-card .ec-title { font-size: 15px; font-weight: 600; color: var(--grey-100); }
+  .entry-card .ec-sub { font-size: 12px; font-weight: 500; color: var(--text-low); margin-top: 3px; line-height: 1.35; }
+
+  /* in-chat opening card */
+  .open-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 14px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); cursor: pointer; transition: all 0.15s; }
+  .open-card:hover { border-color: var(--vert-accent); transform: translateY(-2px); }
+  .open-card .oc-top { display: flex; align-items: flex-start; gap: 11px; }
+  .open-card .oc-logo { width: 40px; height: 40px; border-radius: 11px; background: var(--vert-accent-light); display: flex; align-items: center; justify-content: center; font-size: 21px; flex-shrink: 0; }
+  .open-card .oc-head { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .open-card .oc-co { font-size: 14.5px; font-weight: 600; color: var(--grey-100); line-height: 1.2; }
+  .open-card .oc-role { font-size: 11.5px; font-weight: 600; color: var(--text-low); margin-top: 2px; }
+  .open-card .oc-match { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--vert-accent-light); color: var(--vert-accent-dark); flex-shrink: 0; }
+  .open-card .oc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+  .open-card .oc-tag { font-size: 11px; font-weight: 600; color: var(--grey-90); background: var(--surface-ghost); padding: 4px 9px; border-radius: 8px; }
+  .open-card .oc-tag.pay { background: #e6f7e6; color: var(--success); }
+  .open-card .oc-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--stroke-minimal); }
+  .open-card .oc-loc { font-size: 11px; color: var(--text-low); font-weight: 500; }
+  .open-card .oc-open { font-size: 12px; font-weight: 600; color: var(--vert-accent-dark); }
+
+  /* detail */
+  .detail-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 16px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .detail-card .dc-h { font-size: 11px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: var(--vert-accent-dark); margin-bottom: 10px; }
+  .detail-card .dc-row { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--stroke-minimal); }
+  .detail-card .dc-row:last-of-type { border-bottom: none; }
+  .detail-card .dc-check { width: 18px; height: 18px; flex-shrink: 0; color: var(--success); margin-top: 1px; }
+  .detail-card .dc-t { font-size: 13px; color: var(--grey-100); line-height: 1.4; }
+  .detail-card .dc-note { margin-top: 10px; font-size: 11.5px; font-weight: 500; color: var(--text-low); background: var(--surface-ghost); border-radius: 10px; padding: 9px 11px; line-height: 1.45; }
+  .detail-card .dc-cta { width: 100%; margin-top: 12px; background: var(--vert-accent); color: #fff; border: none; border-radius: 999px; padding: 12px; font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .detail-card .dc-cta.ghost { background: var(--surface-ghost); color: var(--vert-accent-dark); margin-top: 8px; }
+
+  /* skill-gap card */
+  .gap-card { align-self: stretch; background: var(--sparkle-20); border: 1px solid var(--sparkle-40); border-radius: 16px; padding: 14px; margin: 4px 0 8px; }
+  .gap-card .gp-h { font-size: 11px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: var(--sparkle-60); margin-bottom: 6px; }
+  .gap-card .gp-t { font-size: 13px; color: var(--grey-100); line-height: 1.45; }
+  .gap-card .gp-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 11px; }
+  .gap-card .gp-btn { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--sparkle-40); border-radius: 12px; padding: 11px 12px; font-family: var(--font); font-size: 13px; font-weight: 600; color: var(--grey-100); cursor: pointer; text-align: left; transition: all 0.15s; }
+  .gap-card .gp-btn:hover { border-color: var(--sparkle-50); }
+  .gap-card .gp-btn .gpi { width: 30px; height: 30px; border-radius: 9px; background: var(--sparkle-20); color: var(--sparkle-50); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .gap-card .gp-btn > span:last-child { display: flex; flex-direction: column; }
+  .gap-card .gp-btn .gps { font-size: 11px; font-weight: 500; color: var(--text-low); margin-top: 1px; }
+
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(10px); background: var(--grey-100); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: 999px; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 200; max-width: 90%; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (min-width: 600px) { .phone-frame { box-shadow: var(--shadow-lg); border-radius: 32px; margin-top: 24px; height: calc(100vh - 48px); } body { background: var(--surface-moderate); } }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+
+  <!-- HOME -->
+  <div class="view active" id="view-home">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="window.location.href='index.html'" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="title-area"><div class="t1">Yuvaan</div><div class="t2">Internships matched to you</div></div>
+    </div>
+
+    <div class="view-body">
+      <div class="profile-bar">
+        <div class="pb-av">V</div>
+        <div class="pb-text"><div class="pb-name">Vishal Yadav</div><div class="pb-meta">Bhopal · ITI Mechanical Fitter · family income ₹4.2L</div></div>
+        <button class="pb-edit" onclick="showToast('Profile reused for pre-fill — never submitted without you')">Edit</button>
+      </div>
+
+      <!-- PMIS eligibility cleared (returning) -->
+      <div class="verdict-card">
+        <div class="vc-tag"><span class="vc-check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>PM Internship Scheme</div>
+        <h2>You're eligible — check cleared</h2>
+        <p>Age 22 ✓ · income under ₹8L ✓ · ITI ✓ · no parallel scheme ✓. Round 2 is open. 12 openings match you.</p>
+      </div>
+
+      <!-- in-progress application -->
+      <button class="resume-card" onclick="openApplication('ashok')">
+        <span class="rc-logo">🚛</span>
+        <span class="rc-text">
+          <span class="rc-co">Ashok Leyland · Indore</span>
+          <span class="rc-meta">Mechanical apprentice · profile pre-filled · finish on PMIS</span>
+          <span class="rc-prog"><span class="rc-fill" style="width:80%"></span></span>
+        </span>
+      </button>
+
+      <button class="entry-card" onclick="openSearch()">
+        <span class="ec-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+        <span class="ec-text"><span class="ec-title">Aur internship dhoondo</span><span class="ec-sub">Bolo: "mechanic ka kaam, Bhopal ya Indore" — ranked by stipend &amp; fit.</span></span>
+      </button>
+
+      <div class="section-h">Your matches</div>
+      <div id="match_host" style="margin:0 var(--space-4); display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+
+    <div class="gc-input-dock">
+      <div class="gc-input-wrap">
+        <div class="gc-input-text"><input type="text" placeholder='Bolo… "Indore mein mechanical internship"' readonly onclick="openSearch()"></div>
+        <div class="gc-input-actions">
+          <div class="gc-input-left"><button class="gc-input-icon-btn" aria-label="Add" onclick="openSearch()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11h-7V4a1 1 0 00-2 0v7H4a1 1 0 000 2h7v7a1 1 0 002 0v-7h7a1 1 0 000-2z"/></svg></button></div>
+          <div class="gc-input-right">
+            <button class="gc-input-icon-btn" aria-label="Voice" onclick="openSearch()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1zm-3 10H9a1 1 0 000 2h6a1 1 0 000-2z"/></svg></button>
+            <button class="gc-input-speak-btn" onclick="openSearch()"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1z"/></svg><span>Speak</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="view" id="view-chat">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showView('home')" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="title-area"><div class="t1">Yuvaan</div><div class="t2">Matching openings to you</div></div>
+    </div>
+    <div class="guided-chat" id="chat"></div>
+    <div class="gc-input-dock">
+      <div class="gc-input-wrap">
+        <div class="gc-input-text"><input type="text" placeholder="Reply or ask about any opening…" readonly onclick="chatAsk()"></div>
+        <div class="gc-input-actions">
+          <div class="gc-input-left"><button class="gc-input-icon-btn" aria-label="Add" onclick="chatAsk()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11h-7V4a1 1 0 00-2 0v7H4a1 1 0 000 2h7v7a1 1 0 002 0v-7h7a1 1 0 000-2z"/></svg></button></div>
+          <div class="gc-input-right">
+            <button class="gc-input-icon-btn" aria-label="Voice" onclick="chatAsk()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1zm-3 10H9a1 1 0 000 2h6a1 1 0 000-2z"/></svg></button>
+            <button class="gc-input-speak-btn" onclick="chatAsk()"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1z"/></svg><span>Speak</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="shared/icons.js"></script>
+<script src="shared/multimodal.js?v=2"></script>
+<script src="shared/guided-chat.js?v=2"></script>
+<script>
+function showView(name) { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.getElementById('view-' + name).classList.add('active'); const b = document.querySelector('#view-' + name + ' .view-body'); if (b) b.scrollTop = 0; }
+function chat() { return document.getElementById('chat'); }
+
+const OPENINGS = {
+  ashok:  { logo:'🚛', co:'Ashok Leyland', role:'Mechanical apprentice', loc:'Indore, MP · 38 km', match:'94% match', stipend:'₹9,000/mo', grant:'+₹6,000 grant', dur:'12 months', source:'PM Internship Scheme',
+    why:"Matches your ITI fitter trade exactly, near Bhopal, highest stipend of the three.",
+    gap:"This listing wants <b>basic spoken English</b> for the interview." },
+  tata:   { logo:'🏭', co:'Tata Motors', role:'Production trainee', loc:'Pune, MH · 780 km', match:'88% match', stipend:'₹9,000/mo', grant:'+₹6,000 grant', dur:'12 months', source:'PM Internship Scheme',
+    why:"Strong brand, big intake — but Pune is far from home.", gap:null },
+  forge:  { logo:'⚙️', co:'Bharat Forge', role:'Shop-floor intern', loc:'Indore, MP · 40 km', match:'82% match', stipend:'₹9,000/mo', grant:'+₹6,000 grant', dur:'6 months', source:'PM Internship Scheme',
+    why:"Close to home, shorter duration if you want to test the waters.", gap:null },
+};
+
+function renderHome() {
+  const host = document.getElementById('match_host');
+  ['tata','forge'].forEach(id => {
+    const o = OPENINGS[id];
+    const r = document.createElement('button'); r.className = 'resume-card'; r.style.margin = '0';
+    r.innerHTML = `<span class="rc-logo">${o.logo}</span><span class="rc-text"><span class="rc-co">${o.co} · ${o.loc.split(' · ')[0]}</span><span class="rc-meta">${o.role} · ${o.stipend} · ${o.match}</span></span>`;
+    r.onclick = () => openOpening(id, true);
+    host.appendChild(r);
+  });
+}
+
+function openSearch() {
+  showView('chat'); const c = chat(); c.innerHTML = '';
+  window.GC.appendUser(c, 'Mechanic ka kaam, Bhopal ya Indore');
+  window.GC.status(c, 'PMIS + NCS + NATS listings scan kar raha hoon', 1300).then(() => {
+    window.GC.appendAi(c, "Aapki ITI fitter trade ke hisaab se 12 openings mile. Yeh top 3 — stipend, brand aur ghar se doori se ranked:");
+    setTimeout(() => { ['ashok','tata','forge'].forEach((id,n) => setTimeout(() => appendOpening(c, id), n*300)); }, 500);
+  });
+}
+
+function appendOpening(c, id) {
+  const o = OPENINGS[id];
+  const card = document.createElement('div'); card.className = 'open-card';
+  card.innerHTML = `
+    <div class="oc-top">
+      <span class="oc-logo">${o.logo}</span>
+      <span class="oc-head"><span class="oc-co">${o.co}</span><span class="oc-role">${o.role}</span></span>
+      <span class="oc-match">${o.match}</span>
+    </div>
+    <div class="oc-tags"><span class="oc-tag pay">${o.stipend}</span><span class="oc-tag pay">${o.grant}</span><span class="oc-tag">${o.dur}</span></div>
+    <div class="oc-foot"><span class="oc-loc">📍 ${o.loc}</span><span class="oc-open">View &amp; pre-fill →</span></div>`;
+  card.onclick = () => openOpening(id);
+  c.appendChild(card); c.scrollTop = c.scrollHeight;
+}
+
+function openOpening(id, fresh) {
+  const o = OPENINGS[id];
+  showView('chat'); const c = chat();
+  if (fresh) c.innerHTML = '';
+  window.GC.appendAi(c, `${o.co} — ${o.why} ${o.source} ke through.`);
+  setTimeout(() => {
+    const card = document.createElement('div'); card.className = 'detail-card';
+    card.innerHTML = `
+      <div class="dc-h">✓ You meet every requirement</div>
+      ${['Age 21–24 ✓ (you are 22)','Family income under ₹8L ✓','ITI / diploma ✓','Not in IIT/IIM/medical ✓','No parallel govt scheme ✓'].map(t => `<div class="dc-row"><svg class="dc-check" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dc-t">${t}</span></div>`).join('')}
+      <div class="dc-note">I can pre-fill your PMIS profile from your saved details + your DigiLocker ITI mark-sheet. You'll only do the Aadhaar face-auth on the official PMIS app — I never hit Submit for you.</div>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+    if (o.gap) { setTimeout(() => appendGap(c, o), 600); }
+    else { setTimeout(() => appendApplyChips(c, id), 600); }
+  }, 500);
+}
+
+function appendGap(c, o) {
+  window.GC.appendAi(c, "Ek cheez dhyaan dene ki —");
+  setTimeout(() => {
+    const card = document.createElement('div'); card.className = 'gap-card';
+    card.innerHTML = `
+      <div class="gp-h">⚡ Skill gap to close</div>
+      <div class="gp-t">${o.gap} Aapne bataya tha English thodi kamzor hai. Inse 2 hafte mein theek ho jayegi — dono free hain:</div>
+      <div class="gp-actions">
+        <button class="gp-btn" onclick="goEnglish()"><span class="gpi">💬</span><span><span>JBIQ English Learning</span><span class="gps">Interview ke liye situational English</span></span></button>
+        <button class="gp-btn" onclick="showToast('TCS iON course opening…')"><span class="gpi">🎓</span><span><span>TCS iON · DigiSaksham</span><span class="gps">Free certified spoken-English course</span></span></button>
+      </div>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+    setTimeout(() => appendApplyChips(c, 'ashok'), 500);
+  }, 450);
+}
+
+function appendApplyChips(c, id) {
+  window.GC.appendChips(c, [{ text: 'Pre-fill &amp; take me to PMIS' }, { text: 'Save for later' }], (chip) => {
+    window.GC.appendUser(c, chip.text.replace('&amp;','&'));
+    if (chip.text.includes('Pre-fill')) {
+      window.GC.status(c, 'Profile + DigiLocker certificate pre-fill kar raha hoon', 1400).then(() => {
+        window.GC.appendAi(c, "Ho gaya — aapki details aur ITI mark-sheet PMIS form mein bhar di. Ab sirf official PMIS app par Aadhaar face-auth karna hai. Main aapko wahin le jaa raha hoon.");
+        setTimeout(() => {
+          const card = document.createElement('div'); card.className = 'detail-card';
+          card.innerHTML = `<div class="dc-h">Handoff to PMIS app</div><div class="dc-row"><span class="dc-t">📋 Profile pre-filled — 11 of 11 fields</span></div><div class="dc-row"><span class="dc-t">📎 ITI mark-sheet attached from DigiLocker</span></div><div class="dc-note">The face-auth and final Submit happen on the government app — that's the rule, and it protects you. I'll keep this saved here so you can come back anytime.</div><button class="dc-cta" onclick="showToast('Opening PM Internship app…')">Open PMIS app to finish →</button>`;
+          c.appendChild(card); c.scrollTop = c.scrollHeight;
+        }, 500);
+      });
+    } else { window.GC.appendAi(c, "Save kar diya — home screen par 'in-progress' mein milega. Jab ready ho, wahin se finish kar lena. 👍"); }
+  });
+}
+
+function openApplication(id) { openOpening(id, true); }
+function goEnglish() { showToast('Opening JBIQ English Learning…'); setTimeout(() => window.location.href = 'english.html?from=yuvaan', 700); }
+
+function chatAsk() {
+  const c = chat();
+  window.GC.appendUser(c, 'Agent ko ₹300 dena padta hai na is form ke liye?');
+  setTimeout(() => window.GC.appendAi(c, "Bilkul nahi — PMIS form free hai. Jo agent ₹200–500 lete hain, woh sirf form bharne ka. Woh kaam main aapke saath muft mein kar deta hoon — aap sirf apni Aadhaar face-auth karoge. 🙌"), 500);
+}
+
+function showToast(t) { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => e.classList.remove('show'), 2200); }
+
+(function init() {
+  if (window.JDS && window.JDS.renderIcons) window.JDS.renderIcons();
+  renderHome();
+  const q = (new URLSearchParams(location.search).get('q') || '').toLowerCase();
+  if (q.includes('resume') || q.includes('ashok')) setTimeout(() => openApplication('ashok'), 200);
+  else if (q) setTimeout(openSearch, 200);
+})();
+</script>
+</body>
+</html>

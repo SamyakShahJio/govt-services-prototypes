@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#c25e0a">
+<title>Challan Sathi — JioBharatIQ</title>
+<link rel="stylesheet" href="shared/jds-tokens.css?v=3">
+<link rel="stylesheet" href="shared/guided-chat.css?v=4">
+<style>
+  body { background: var(--white); } .phone-frame { background: var(--white); }
+  /* amber identity (alerts) — derived from JDS --gold / --warning, kept readable */
+  :root { --vert-accent: #c25e0a; --vert-accent-light: #fdeccb; --vert-accent-dark: #8a3d05;
+          --v-accent: #c25e0a; --v-accent-soft: #fdeccb; }
+
+  .top-bar { height: 56px; padding: 0 var(--space-4); display: flex; align-items: center; gap: var(--space-3); background: var(--white); flex-shrink: 0; position: relative; z-index: 30; }
+  .top-bar .icon-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--surface-ghost); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; color: var(--grey-100); }
+  .top-bar .title-area { flex: 1; min-width: 0; }
+  .top-bar .title-area .t1 { font-size: 16px; font-weight: 600; color: var(--grey-100); }
+  .top-bar .title-area .t2 { font-size: 11px; font-weight: 500; color: var(--grey-60); }
+
+  .view { display: none; flex: 1; flex-direction: column; overflow: hidden; } .view.active { display: flex; }
+  .view-body { flex: 1; overflow-y: auto; padding: var(--space-3) 0 var(--space-7); }
+  .section-h { font-size: 11px; font-weight: 600; color: var(--grey-60); letter-spacing: 0.6px; text-transform: uppercase; margin: var(--space-5) var(--space-4) var(--space-3); }
+
+  /* proactive alert (returning hero) */
+  .alert-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; border-radius: 16px; padding: 15px 16px; background: linear-gradient(135deg, #b5530a 0%, #f06d0f 95%); color: #fff; position: relative; overflow: hidden; text-align: left; border: none; font-family: var(--font); cursor: pointer; transition: transform 0.15s; }
+  .alert-card:hover { transform: translateY(-2px); }
+  .alert-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 60% at 100% 0%, rgba(255,255,255,0.16) 0%, transparent 60%); }
+  .alert-card .al-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; opacity: 0.92; margin-bottom: 6px; }
+  .alert-card .al-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: livePulse 1.6s infinite; }
+  @keyframes livePulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .alert-card h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.2px; line-height: 1.25; }
+  .alert-card .al-save { display: inline-flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+  .alert-card .al-now { font-size: 22px; font-weight: 700; }
+  .alert-card .al-was { font-size: 13px; opacity: 0.8; text-decoration: line-through; }
+  .alert-card .al-pill { font-size: 11px; font-weight: 700; background: rgba(255,255,255,0.22); padding: 2px 9px; border-radius: 999px; }
+  .alert-card .al-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; background: #fff; color: #b5530a; padding: 9px 15px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+
+  /* vehicles */
+  .veh-row { display: flex; gap: 8px; overflow-x: auto; padding: 0 var(--space-4) 4px; scrollbar-width: none; }
+  .veh-row::-webkit-scrollbar { display: none; }
+  .veh-chip { flex: 0 0 auto; display: flex; align-items: center; gap: 9px; border: 1px solid var(--grey-40); border-radius: 14px; padding: 10px 14px; background: #fff; cursor: pointer; font-family: var(--font); transition: all 0.15s; text-align: left; }
+  .veh-chip:hover { border-color: var(--vert-accent); }
+  .veh-chip .vc-ic { font-size: 20px; }
+  .veh-chip .vc-no { font-size: 13px; font-weight: 600; color: var(--grey-100); letter-spacing: 0.3px; }
+  .veh-chip .vc-s { font-size: 10.5px; color: var(--text-low); font-weight: 500; margin-top: 1px; }
+  .veh-chip.add { color: var(--vert-accent); align-items: center; }
+  .veh-chip > span:last-child { display: flex; flex-direction: column; }
+  .veh-chip.add > span:last-child { flex-direction: row; }
+
+  .entry-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: var(--surface-ghost); cursor: pointer; transition: transform 0.15s; text-align: left; border: 1px solid var(--stroke-subtle); font-family: var(--font); }
+  .entry-card:hover { transform: translateY(-2px); border-color: var(--vert-accent); }
+  .entry-card .ec-ic { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; background: var(--vert-accent); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .entry-card .ec-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .entry-card .ec-title { font-size: 15px; font-weight: 600; color: var(--grey-100); }
+  .entry-card .ec-sub { font-size: 12px; font-weight: 500; color: var(--text-low); margin-top: 3px; line-height: 1.35; }
+
+  /* last receipt */
+  .recent-list { margin: 0 var(--space-4); display: flex; flex-direction: column; gap: 8px; }
+  .recent-row { display: flex; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid var(--stroke-subtle); border-radius: 12px; background: #fff; cursor: pointer; transition: all 0.15s; font-family: var(--font); text-align: left; }
+  .recent-row:hover { border-color: var(--vert-accent); }
+  .recent-row .rr-ic { width: 32px; height: 32px; border-radius: 9px; background: #e6f7e6; color: var(--success); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .recent-row .rr-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .recent-row .rr-name { font-size: 13.5px; font-weight: 600; color: var(--grey-100); }
+  .recent-row .rr-meta { font-size: 11px; color: var(--text-low); font-weight: 500; margin-top: 2px; }
+
+  /* in-chat challan item */
+  .challan-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 14px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .challan-card .ch-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .challan-card .ch-off { font-size: 14px; font-weight: 600; color: var(--grey-100); line-height: 1.25; }
+  .challan-card .ch-loc { font-size: 11.5px; color: var(--text-low); font-weight: 500; margin-top: 3px; }
+  .challan-card .ch-amt { text-align: right; flex-shrink: 0; }
+  .challan-card .ch-now { font-size: 17px; font-weight: 700; color: var(--vert-accent-dark); }
+  .challan-card .ch-was { font-size: 11px; color: var(--text-low); text-decoration: line-through; }
+  .challan-card .ch-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+  .challan-card .ch-tag { font-size: 10.5px; font-weight: 600; color: var(--grey-90); background: var(--surface-ghost); padding: 4px 9px; border-radius: 8px; }
+  .challan-card .ch-tag.disc { background: #fdeccb; color: #8a3d05; }
+  .challan-card .ch-tag.exp { background: #fde8ea; color: var(--error); }
+
+  /* pay summary */
+  .pay-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 16px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .pay-card .pc-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; color: var(--grey-90); }
+  .pay-card .pc-row .disc { color: var(--success); }
+  .pay-card .pc-row.total { font-size: 15px; font-weight: 600; color: var(--grey-100); border-top: 1px solid var(--stroke-minimal); margin-top: 6px; padding-top: 10px; }
+  .pay-card .pc-upi { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 11px; background: var(--surface-ghost); border-radius: 12px; }
+  .pay-card .pc-upi .pu-ic { width: 34px; height: 34px; border-radius: 9px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .pay-card .pc-upi .pu-t { flex: 1; font-size: 12.5px; font-weight: 600; color: var(--grey-100); display: flex; flex-direction: column; }
+  .pay-card .pc-upi .pu-s { font-size: 11px; color: var(--text-low); }
+  .pay-card .pc-pay { width: 100%; margin-top: 14px; background: var(--vert-accent); color: #fff; border: none; border-radius: 999px; padding: 13px; font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+  /* receipt */
+  .receipt-card { align-self: stretch; background: linear-gradient(135deg, #e6f7e6 0%, #fff 100%); border: 1px solid #b7e6ab; border-radius: 16px; padding: 16px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .receipt-card .rk-h { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--success); margin-bottom: 10px; }
+  .receipt-card .rk-amt { font-size: 20px; font-weight: 700; color: var(--grey-100); }
+  .receipt-card .rk-meta { font-size: 12px; color: var(--text-low); font-weight: 500; margin-top: 3px; }
+  .receipt-card .rk-foot { display: flex; gap: 8px; margin-top: 13px; }
+  .receipt-card .rk-btn { flex: 1; border: 1px solid #b7e6ab; background: #fff; border-radius: 999px; padding: 9px; font-family: var(--font); font-size: 12px; font-weight: 600; color: var(--success); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(10px); background: var(--grey-100); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: 999px; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 200; max-width: 90%; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (min-width: 600px) { .phone-frame { box-shadow: var(--shadow-lg); border-radius: 32px; margin-top: 24px; height: calc(100vh - 48px); } body { background: var(--surface-moderate); } }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+
+  <!-- HOME -->
+  <div class="view active" id="view-home">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="window.location.href='index.html'" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="title-area"><div class="t1">Challan Sathi</div><div class="t2">Pay before you pay more</div></div>
+    </div>
+
+    <div class="view-body">
+      <!-- proactive new-challan alert (returning hero) -->
+      <button class="alert-card" onclick="openProactive()">
+        <div class="al-tag"><span class="dot"></span>New challan · 18 hrs ago</div>
+        <h2>Over-speeding · UP32 DJ 4521</h2>
+        <div class="al-save"><span class="al-now">₹500</span><span class="al-was">₹1,000</span><span class="al-pill">50% off today</span></div>
+        <span class="al-cta">Clear it by voice →</span>
+      </button>
+
+      <button class="entry-card" onclick="openLookup()">
+        <span class="ec-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+        <span class="ec-text"><span class="ec-title">Check all my challans</span><span class="ec-sub">"Meri bike pe koi challan hai?" — across every state, even inter-state ones.</span></span>
+      </button>
+
+      <div class="section-h">Your vehicles</div>
+      <div class="veh-row">
+        <button class="veh-chip" onclick="openLookup()"><span class="vc-ic">🏍️</span><span><span class="vc-no">UP32 DJ 4521</span><span class="vc-s">Bike · 1 pending</span></span></button>
+        <button class="veh-chip" onclick="openLookup()"><span class="vc-ic">🚗</span><span><span class="vc-no">UP32 BC 8890</span><span class="vc-s">Car · all clear</span></span></button>
+        <button class="veh-chip add" onclick="showToast('Add vehicle / DL number')"><span class="vc-ic">＋</span><span class="vc-no">Add vehicle</span></button>
+      </div>
+
+      <div class="section-h">Recently paid</div>
+      <div class="recent-list">
+        <button class="recent-row" onclick="showToast('Receipt is in your DigiLocker')">
+          <span class="rr-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="rr-text"><span class="rr-name">No-helmet + parking · ₹1,125</span><span class="rr-meta">Paid 3 weeks ago · receipt in DigiLocker</span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="gc-input-dock">
+      <div class="gc-input-wrap">
+        <div class="gc-input-text"><input type="text" placeholder='Bolo… "meri bike pe challan hai kya?"' readonly onclick="openLookup()"></div>
+        <div class="gc-input-actions">
+          <div class="gc-input-left"><button class="gc-input-icon-btn" aria-label="Add" onclick="openLookup()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11h-7V4a1 1 0 00-2 0v7H4a1 1 0 000 2h7v7a1 1 0 002 0v-7h7a1 1 0 000-2z"/></svg></button></div>
+          <div class="gc-input-right">
+            <button class="gc-input-icon-btn" aria-label="Voice" onclick="openLookup()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1zm-3 10H9a1 1 0 000 2h6a1 1 0 000-2z"/></svg></button>
+            <button class="gc-input-speak-btn" onclick="openLookup()"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1z"/></svg><span>Speak</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="view" id="view-chat">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showView('home')" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="title-area"><div class="t1">Challan Sathi</div><div class="t2">Checking pending challans</div></div>
+    </div>
+    <div class="guided-chat" id="chat"></div>
+    <div class="gc-input-dock">
+      <div class="gc-input-wrap">
+        <div class="gc-input-text"><input type="text" placeholder="Reply or ask…" readonly onclick="chatAsk()"></div>
+        <div class="gc-input-actions">
+          <div class="gc-input-left"><button class="gc-input-icon-btn" aria-label="Add" onclick="chatAsk()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11h-7V4a1 1 0 00-2 0v7H4a1 1 0 000 2h7v7a1 1 0 002 0v-7h7a1 1 0 000-2z"/></svg></button></div>
+          <div class="gc-input-right">
+            <button class="gc-input-icon-btn" aria-label="Voice" onclick="chatAsk()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1zm-3 10H9a1 1 0 000 2h6a1 1 0 000-2z"/></svg></button>
+            <button class="gc-input-speak-btn" onclick="chatAsk()"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1z"/></svg><span>Speak</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="shared/icons.js"></script>
+<script src="shared/multimodal.js?v=2"></script>
+<script src="shared/guided-chat.js?v=2"></script>
+<script>
+function showView(name) { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.getElementById('view-' + name).classList.add('active'); const b = document.querySelector('#view-' + name + ' .view-body'); if (b) b.scrollTop = 0; }
+function chat() { return document.getElementById('chat'); }
+
+const CHALLANS = [
+  { off:'No-helmet', loc:'Hazratganj, Lucknow (UP)', date:'10 days ago', was:500, now:500, disc:null, exp:null },
+  { off:'Wrong parking', loc:'Aminabad, Lucknow (UP)', date:'3 weeks ago', was:1000, now:750, disc:'UP 25% early-pay', exp:'discount ends in 4 days' },
+];
+const PROACTIVE = { off:'Over-speeding (speed camera)', loc:'NH-30, Hyderabad (TS)', date:'18 hours ago', was:1000, now:500, disc:'TS 50% within 24 hrs', exp:'offer ends tonight' };
+
+function appendChallan(c, ch) {
+  const card = document.createElement('div'); card.className = 'challan-card';
+  card.innerHTML = `
+    <div class="ch-top">
+      <div><div class="ch-off">${ch.off}</div><div class="ch-loc">📍 ${ch.loc} · ${ch.date}</div></div>
+      <div class="ch-amt">${ch.disc?`<div class="ch-was">₹${ch.was}</div>`:''}<div class="ch-now">₹${ch.now}</div></div>
+    </div>
+    <div class="ch-tags">${ch.disc?`<span class="ch-tag disc">${ch.disc}</span>`:''}${ch.exp?`<span class="ch-tag exp">⏳ ${ch.exp}</span>`:''}</div>`;
+  c.appendChild(card); c.scrollTop = c.scrollHeight;
+}
+
+function openLookup() {
+  showView('chat'); const c = chat(); c.innerHTML = '';
+  window.GC.appendUser(c, 'Meri bike pe koi challan hai?');
+  window.GC.status(c, 'UP32 DJ 4521 — sabhi states mein check kar raha hoon', 1400).then(() => {
+    window.GC.appendAi(c, "Do challan mile — ek inter-state bhi jo aap shayad bhool gaye the. UP ne parking wale par 25% discount diya hai:");
+    setTimeout(() => {
+      CHALLANS.forEach((ch,i) => setTimeout(() => appendChallan(c, ch), i*300));
+      setTimeout(() => offerPay(c, CHALLANS, 'Dono pay kar do'), 800);
+    }, 500);
+  });
+}
+
+function openProactive() {
+  showView('chat'); const c = chat(); c.innerHTML = '';
+  window.GC.appendAi(c, "Imran bhai, kal aapki bike pe ek challan aaya — ₹1,000 ka over-speeding. Aaj pay karoge toh 50% off, sirf ₹500 mein clear ho jayega. Kal se poora ₹1,000 lagega.");
+  setTimeout(() => {
+    appendChallan(c, PROACTIVE);
+    setTimeout(() => offerPay(c, [PROACTIVE], 'Haan, abhi clear kar do'), 700);
+  }, 600);
+}
+
+function offerPay(c, list, label) {
+  window.GC.appendChips(c, [{ text: label }, { text: 'Baad mein' }], (chip) => {
+    window.GC.appendUser(c, chip.text);
+    if (chip.text.includes('Baad')) { window.GC.appendAi(c, "Theek hai — par discount ki deadline yaad dila dunga taaki double na ho jaye. ⏰"); return; }
+    showPay(c, list);
+  });
+}
+
+function showPay(c, list) {
+  window.GC.appendAi(c, "JioPay UPI se ek tap mein — discount automatically lag gaya:");
+  setTimeout(() => {
+    const total = list.reduce((s,x) => s + x.now, 0);
+    const saved = list.reduce((s,x) => s + (x.was - x.now), 0);
+    const card = document.createElement('div'); card.className = 'pay-card';
+    card.innerHTML = `
+      ${list.map(x => `<div class="pc-row"><span>${x.off}</span><span>₹${x.now}</span></div>`).join('')}
+      ${saved>0?`<div class="pc-row"><span class="disc">Early-payment discount</span><span class="disc">− ₹${saved}</span></div>`:''}
+      <div class="pc-row total"><span>You pay</span><span>₹${total}</span></div>
+      <div class="pc-upi"><span class="pu-ic">💳</span><span class="pu-t">JioPay UPI<span class="pu-s">biometric confirm</span></span></div>
+      <button class="pc-pay" id="payBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a4 4 0 00-4 4v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-2V5a4 4 0 00-4-4zm-2 7V5a2 2 0 114 0v3z"/></svg>Pay ₹${total} with JioPay</button>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+    card.querySelector('#payBtn').onclick = () => {
+      card.querySelector('#payBtn').disabled = true; card.querySelector('#payBtn').textContent = 'Confirming…';
+      window.GC.status(c, 'Payment confirm aur source se reconcile kar raha hoon', 1400).then(() => showReceipt(c, total, saved));
+    };
+  }, 500);
+}
+
+function showReceipt(c, total, saved) {
+  window.GC.appendAi(c, `Ho gaya — ₹${total} pay, aur aapke ₹${saved} bach gaye! Receipt DigiLocker mein chali gayi. Main tabhi 'cleared' kehta hoon jab source confirm kar de — abhi confirmed hai. ✅`);
+  setTimeout(() => {
+    const card = document.createElement('div'); card.className = 'receipt-card';
+    card.innerHTML = `
+      <div class="rk-h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Challan cleared</div>
+      <div class="rk-amt">₹${total} paid · ₹${saved} saved</div>
+      <div class="rk-meta">UP32 DJ 4521 · as of just now · txn JPAY8841276</div>
+      <div class="rk-foot"><button class="rk-btn" onclick="showToast('Saved to DigiLocker')">📄 DigiLocker receipt</button><button class="rk-btn" onclick="showToast('Pre-renewal sweep set across all vehicles')">🔔 Pre-renewal sweep</button></div>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+  }, 500);
+}
+
+function chatAsk() {
+  const c = chat();
+  window.GC.appendUser(c, 'Yeh challan galat hai, maine signal nahi toda');
+  setTimeout(() => window.GC.appendAi(c, "Samajh gaya — galat challan ko pay karne ki zaroorat nahi. Main aapko grievance/dispute ka official rasta dikha deta hoon. Main case nahi ladta, par sahi portal aur steps de deta hoon. Dispute file karein?"), 500);
+}
+
+function showToast(t) { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => e.classList.remove('show'), 2200); }
+
+(function init() {
+  if (window.JDS && window.JDS.renderIcons) window.JDS.renderIcons();
+  const params = new URLSearchParams(location.search);
+  if (params.get('proactive') === '1') { setTimeout(openProactive, 200); return; }
+  const q = (params.get('q') || '').toLowerCase();
+  if (q) setTimeout(openLookup, 200);
+})();
+</script>
+</body>
+</html>

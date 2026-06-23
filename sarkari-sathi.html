@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#6d17ce">
+<title>Sarkari Sathi — JioBharatIQ</title>
+<link rel="stylesheet" href="shared/jds-tokens.css?v=3">
+<link rel="stylesheet" href="shared/guided-chat.css?v=4">
+<style>
+  body { background: var(--white); }
+  .phone-frame { background: var(--white); }
+  :root { --vert-accent: var(--primary-50); --vert-accent-light: var(--primary-20); --vert-accent-dark: var(--primary-60);
+          --v-accent: var(--primary-50); --v-accent-soft: var(--primary-20); }
+
+  /* ===== TOP BAR ===== */
+  .top-bar { height: 56px; padding: 0 var(--space-4); display: flex; align-items: center; gap: var(--space-3); background: var(--white); flex-shrink: 0; position: relative; z-index: 30; }
+  .top-bar .icon-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--surface-ghost); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; color: var(--grey-100); }
+  .top-bar .title-area { flex: 1; min-width: 0; }
+  .top-bar .title-area .t1 { font-size: 16px; font-weight: 600; color: var(--grey-100); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-bar .title-area .t2 { font-size: 11px; font-weight: 500; color: var(--grey-60); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ===== VIEW SWITCHING ===== */
+  .view { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+  .view.active { display: flex; }
+  .view-body { flex: 1; overflow-y: auto; padding: var(--space-3) 0 var(--space-7); }
+  .section-h { font-size: 11px; font-weight: 600; color: var(--grey-60); letter-spacing: 0.6px; text-transform: uppercase; margin: var(--space-5) var(--space-4) var(--space-3); }
+
+  /* ===== PROFILE CHIP ===== */
+  .profile-bar { display: flex; align-items: center; gap: 10px; margin: var(--space-3) var(--space-4) 0; padding: 11px 13px; border: 1px solid var(--stroke-subtle); border-radius: 14px; background: var(--surface-default); }
+  .profile-bar .pb-av { width: 38px; height: 38px; border-radius: 50%; background: var(--vert-accent-light); color: var(--vert-accent); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; flex-shrink: 0; }
+  .profile-bar .pb-text { flex: 1; min-width: 0; }
+  .profile-bar .pb-name { font-size: 14px; font-weight: 600; color: var(--grey-100); }
+  .profile-bar .pb-meta { font-size: 11.5px; color: var(--text-low); font-weight: 500; margin-top: 1px; }
+  .profile-bar .pb-edit { font-size: 11.5px; font-weight: 600; color: var(--vert-accent); background: none; border: none; cursor: pointer; font-family: var(--font); flex-shrink: 0; }
+
+  /* ===== PROACTIVE NUDGE ===== */
+  .nudge-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; text-align: left; border: none; cursor: pointer; font-family: var(--font);
+    border-radius: 16px; padding: 15px 16px; background: linear-gradient(135deg, #6d17ce 0%, #9c65fe 95%); color: #fff; position: relative; overflow: hidden; transition: transform 0.15s; }
+  .nudge-card:hover { transform: translateY(-2px); }
+  .nudge-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 60% at 100% 0%, rgba(255,255,255,0.15) 0%, transparent 60%); pointer-events: none; }
+  .nudge-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; opacity: 0.9; margin-bottom: 6px; }
+  .nudge-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: livePulse 1.6s infinite; }
+  @keyframes livePulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .nudge-card h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.2px; line-height: 1.25; }
+  .nudge-card p { font-size: 12.5px; opacity: 0.92; line-height: 1.4; margin-top: 5px; }
+  .nudge-card .nudge-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; background: rgba(255,255,255,0.18); padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+  /* ===== BIG ENTRY ===== */
+  .entry-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: var(--surface-ghost); cursor: pointer; transition: transform 0.15s; text-align: left; border: 1px solid var(--stroke-subtle); font-family: var(--font); }
+  .entry-card:hover { transform: translateY(-2px); border-color: var(--vert-accent); }
+  .entry-card .ec-ic { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; background: var(--vert-accent); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .entry-card .ec-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .entry-card .ec-title { font-size: 15px; font-weight: 600; color: var(--grey-100); }
+  .entry-card .ec-sub { font-size: 12px; font-weight: 500; color: var(--text-low); margin-top: 3px; line-height: 1.35; }
+
+  /* ===== RECENT CHECKS ===== */
+  .recent-list { margin: 0 var(--space-4); display: flex; flex-direction: column; gap: 8px; }
+  .recent-row { display: flex; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid var(--stroke-subtle); border-radius: 12px; background: var(--surface-default); cursor: pointer; transition: all 0.15s; font-family: var(--font); text-align: left; }
+  .recent-row:hover { border-color: var(--vert-accent); }
+  .recent-row .rr-ic { width: 32px; height: 32px; border-radius: 9px; background: var(--vert-accent-light); color: var(--vert-accent); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .recent-row .rr-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .recent-row .rr-name { font-size: 13.5px; font-weight: 600; color: var(--grey-100); line-height: 1.2; }
+  .recent-row .rr-meta { font-size: 11px; color: var(--text-low); font-weight: 500; margin-top: 2px; }
+
+  /* verdict badge */
+  .verdict { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; flex-shrink: 0; }
+  .verdict.yes { background: #e6f7e6; color: var(--success); }
+  .verdict.no  { background: #fde8ea; color: var(--error); }
+  .verdict.check { background: var(--secondary-20); color: var(--secondary-60); }
+
+  /* category rows */
+  .cat-scroll { display: flex; gap: 10px; overflow-x: auto; padding: 0 var(--space-4) 4px; scrollbar-width: none; }
+  .cat-scroll::-webkit-scrollbar { display: none; }
+  .cat-tile { flex: 0 0 150px; text-align: left; border: 1px solid var(--grey-40); border-radius: 14px; padding: 14px; background: #fff; cursor: pointer; font-family: var(--font); display: flex; flex-direction: column; gap: 6px; min-height: 92px; transition: all 0.15s; }
+  .cat-tile:hover { border-color: var(--vert-accent); transform: translateY(-2px); }
+  .cat-tile .ct-badge { width: 34px; height: 34px; border-radius: 10px; background: var(--vert-accent-light); display: flex; align-items: center; justify-content: center; font-size: 19px; line-height: 1; }
+  .cat-tile .ct-title { font-size: 13.5px; font-weight: 600; color: var(--grey-100); line-height: 1.2; }
+  .cat-tile .ct-meta { font-size: 11px; color: var(--text-low); font-weight: 600; margin-top: auto; }
+
+  /* ===== IN-CHAT SCHEME CARD ===== */
+  .scheme-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 14px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); cursor: pointer; transition: all 0.15s; }
+  .scheme-card:hover { border-color: var(--vert-accent); transform: translateY(-2px); }
+  .scheme-card .sc-top { display: flex; align-items: flex-start; gap: 11px; }
+  .scheme-card .sc-emoji { width: 38px; height: 38px; border-radius: 11px; background: var(--vert-accent-light); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .scheme-card .sc-head { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .scheme-card .sc-name { font-size: 14.5px; font-weight: 600; color: var(--grey-100); line-height: 1.2; }
+  .scheme-card .sc-cat { font-size: 11px; font-weight: 600; color: var(--text-low); margin-top: 2px; }
+  .scheme-card .sc-why { font-size: 12.5px; color: var(--grey-90); line-height: 1.45; margin-top: 10px; }
+  .scheme-card .sc-why b { color: var(--vert-accent-dark); }
+  .scheme-card .sc-amount { display: inline-block; margin-top: 9px; font-size: 12px; font-weight: 600; color: var(--success); background: #e6f7e6; padding: 4px 9px; border-radius: 8px; }
+  .scheme-card .sc-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--stroke-minimal); }
+  .scheme-card .sc-verified { font-size: 10px; color: var(--text-low); font-weight: 500; }
+  .scheme-card .sc-open { font-size: 12px; font-weight: 600; color: var(--vert-accent); display: inline-flex; align-items: center; gap: 4px; }
+
+  /* checklist / detail card */
+  .detail-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 16px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .detail-card .dc-h { font-size: 11px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: var(--vert-accent); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .detail-card .dc-row { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--stroke-minimal); }
+  .detail-card .dc-row:last-of-type { border-bottom: none; }
+  .detail-card .dc-check { width: 18px; height: 18px; flex-shrink: 0; color: var(--success); margin-top: 1px; }
+  .detail-card .dc-t { font-size: 13px; color: var(--grey-100); line-height: 1.4; }
+  .detail-card .dc-note { margin-top: 10px; font-size: 11.5px; font-weight: 500; color: var(--text-low); background: var(--surface-ghost); border-radius: 10px; padding: 9px 11px; line-height: 1.45; }
+  .detail-card .dc-cta { width: 100%; margin-top: 12px; background: var(--vert-accent); color: #fff; border: none; border-radius: 999px; padding: 12px; font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .detail-card .dc-cta:active { transform: scale(0.99); }
+  .detail-card .dc-cta.ghost { background: var(--surface-ghost); color: var(--vert-accent); margin-top: 8px; }
+
+  /* in-chat option buttons */
+  .opt-stack { align-self: stretch; display: flex; flex-direction: column; gap: 9px; margin: 6px 0 8px; }
+  .opt-btn { border: 1px solid var(--stroke-subtle); background: #fff; border-radius: 14px; padding: 13px 14px; font-family: var(--font); font-size: 14px; font-weight: 600; color: var(--text-high); cursor: pointer; display: flex; align-items: center; gap: 11px; text-align: left; transition: all 0.15s; }
+  .opt-btn:hover { border-color: var(--vert-accent); }
+  .opt-btn .ob-ic { flex-shrink: 0; width: 32px; height: 32px; border-radius: 9px; background: var(--vert-accent-light); color: var(--vert-accent); display: flex; align-items: center; justify-content: center; font-size: 17px; }
+  .opt-btn .ob-t { display: flex; flex-direction: column; }
+  .opt-btn .ob-sub { font-size: 11.5px; font-weight: 500; color: var(--text-low); margin-top: 1px; }
+
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(10px); background: var(--grey-100); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: 999px; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 200; white-space: nowrap; max-width: 90%; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (min-width: 600px) { .phone-frame { box-shadow: var(--shadow-lg); border-radius: 32px; margin-top: 24px; height: calc(100vh - 48px); } body { background: var(--surface-moderate); } }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+
+  <!-- ===== HOME ===== -->
+  <div class="view active" id="view-home">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="window.location.href='index.html'" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="title-area"><div class="t1">Sarkari Sathi</div><div class="t2">Schemes &amp; entitlements you're owed</div></div>
+    </div>
+
+    <div class="view-body">
+      <!-- saved profile (returning state) -->
+      <div class="profile-bar">
+        <div class="pb-av">M</div>
+        <div class="pb-text"><div class="pb-name">Manju Devi</div><div class="pb-meta">Jhansi, UP · Anganwadi worker · family of 4</div></div>
+        <button class="pb-edit" onclick="showToast('Profile is encrypted & used only to match schemes')">Edit</button>
+      </div>
+
+      <!-- proactive life-event nudge -->
+      <button class="nudge-card" onclick="openLifeEvent()">
+        <div class="nudge-tag"><span class="dot"></span>New for you · life event</div>
+        <h2>Beti Riya hui hai — 6 benefits aapke liye</h2>
+        <p>Sukanya Samriddhi, PMMVY ka ₹5,000, immunisation reminders aur 3 aur. Aapne abhi tak inme se 2 hi liye hain.</p>
+        <span class="nudge-cta">Dekho kya milega →</span>
+      </button>
+
+      <!-- big entry -->
+      <button class="entry-card" onclick="openDiscovery()">
+        <span class="ec-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+        <span class="ec-text"><span class="ec-title">Mere liye kaunsi scheme hai?</span><span class="ec-sub">Aapki profile se ranked, eligibility-checked list — bolo ya tap karo.</span></span>
+      </button>
+
+      <!-- recent checks (light history) -->
+      <div class="section-h">Recently checked</div>
+      <div class="recent-list">
+        <button class="recent-row" onclick="openScheme('vidhva')">
+          <span class="rr-ic">👵</span>
+          <span class="rr-text"><span class="rr-name">Maa ki pension — Vidhva Sahay (Gujarat)</span><span class="rr-meta">Checked 4 days ago</span></span>
+          <span class="verdict yes">✓ Eligible</span>
+        </button>
+        <button class="recent-row" onclick="openScheme('pmkisan')">
+          <span class="rr-ic">🌾</span>
+          <span class="rr-text"><span class="rr-name">PM-KISAN</span><span class="rr-meta">Checked 1 week ago</span></span>
+          <span class="verdict no">Not eligible</span>
+        </button>
+      </div>
+
+      <!-- browse by sector -->
+      <div class="section-h">Browse by need</div>
+      <div id="cat_host"></div>
+    </div>
+
+    <div class="gc-input-dock">
+      <div class="gc-input-wrap">
+        <div class="gc-input-text"><input type="text" placeholder='Bolo… "meri maa ko pension milegi kya?"' readonly onclick="openDiscovery()"></div>
+        <div class="gc-input-actions">
+          <div class="gc-input-left"><button class="gc-input-icon-btn" aria-label="Add" onclick="openDiscovery()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11h-7V4a1 1 0 00-2 0v7H4a1 1 0 000 2h7v7a1 1 0 002 0v-7h7a1 1 0 000-2z"/></svg></button></div>
+          <div class="gc-input-right">
+            <button class="gc-input-icon-btn" aria-label="Voice" onclick="openDiscovery()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1zm-3 10H9a1 1 0 000 2h6a1 1 0 000-2z"/></svg></button>
+            <button class="gc-input-speak-btn" onclick="openDiscovery()"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1z"/></svg><span>Speak</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CHAT ===== -->
+  <div class="view" id="view-chat">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showView('home')" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="title-area"><div class="t1">Sarkari Sathi</div><div class="t2">Finding what you're owed</div></div>
+    </div>
+    <div class="guided-chat" id="chat"></div>
+    <div class="gc-input-dock">
+      <div class="gc-input-wrap">
+        <div class="gc-input-text"><input type="text" placeholder="Reply or ask about any scheme…" readonly onclick="chatAsk()"></div>
+        <div class="gc-input-actions">
+          <div class="gc-input-left"><button class="gc-input-icon-btn" aria-label="Add" onclick="chatAsk()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11h-7V4a1 1 0 00-2 0v7H4a1 1 0 000 2h7v7a1 1 0 002 0v-7h7a1 1 0 000-2z"/></svg></button></div>
+          <div class="gc-input-right">
+            <button class="gc-input-icon-btn" aria-label="Voice" onclick="chatAsk()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1zm-3 10H9a1 1 0 000 2h6a1 1 0 000-2z"/></svg></button>
+            <button class="gc-input-speak-btn" onclick="chatAsk()"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1z"/></svg><span>Speak</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="shared/icons.js"></script>
+<script src="shared/multimodal.js?v=2"></script>
+<script src="shared/guided-chat.js?v=2"></script>
+<script>
+function showView(name) { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.getElementById('view-' + name).classList.add('active'); const b = document.querySelector('#view-' + name + ' .view-body'); if (b) b.scrollTop = 0; }
+function chat() { return document.getElementById('chat'); }
+
+/* ===== Scheme DB (structured rules decide; copy explains) ===== */
+const SCHEMES = {
+  sukanya:  { emoji:'👧', name:'Sukanya Samriddhi Yojana', cat:'Women & girl child · Central', amount:'8.2% tax-free · ~₹1.5L corpus at 21',
+    why:"Riya is under 10, so the account can still be opened. <b>You're eligible</b> — open before she turns 10 to get the full tenure.",
+    verdict:'yes', verified:'Verified 12 Jun 2026 · myScheme',
+    checklist:["Riya's birth certificate","Your Aadhaar + a photo","₹250 to open (₹250–₹1.5L/yr after)","Nearest Post Office or any public-sector bank"],
+    note:"Address-only, fully offline at the Post Office. I've kept the checklist ready — tap below for the nearest branch." },
+  pmmvy:    { emoji:'🤱', name:'PMMVY — Maternity Benefit', cat:'Women & child · Central', amount:'₹5,000 in instalments',
+    why:"First living child registered in the last few months — <b>you qualify</b> for the ₹5,000 maternity benefit. You hadn't claimed this yet.",
+    verdict:'yes', verified:'Verified 12 Jun 2026 · myScheme',
+    checklist:["MCP card / pregnancy registration","Bank account seeded with Aadhaar","First ANC checkup record"],
+    note:"Claimed at your Anganwadi centre — which you already work at. I can pre-fill the form details." },
+  vidhva:   { emoji:'👵', name:'Vidhva Sahay Yojana (state)', cat:'Pension · Gujarat', amount:'₹1,250 / month',
+    why:"Central IGNWPS needs a BPL listing, which she isn't on — <b>that one says no</b>. But Gujarat's state widow pension has a higher income limit, and <b>she qualifies</b> there.",
+    verdict:'yes', verified:'Verified 9 Jun 2026 · e-Samaj Kalyan',
+    checklist:["Husband's death certificate","Age proof (62)","Income certificate","Bank passbook + Aadhaar"],
+    note:"The default assumption is 'not eligible' — the most common Bharat mistake. The state scheme is worth ~₹15,000/year." },
+  immun:    { emoji:'💉', name:'Free Immunisation Schedule', cat:'Health · Central', amount:'Free at any PHC',
+    why:"Riya's vaccines are due on a fixed schedule. <b>Free</b> at your nearest PHC — I'll remind you a day before each one.",
+    verdict:'yes', verified:'Verified 12 Jun 2026 · MoHFW',
+    checklist:["Riya's MCP / vaccination card","Visit nearest PHC on the due date"],
+    note:"Next due: BCG booster window. Want a reminder set?" },
+  pmkisan:  { emoji:'🌾', name:'PM-KISAN', cat:'Agriculture · Central', amount:'₹6,000 / year',
+    why:"PM-KISAN needs cultivable land in the family's name. Your profile shows no land holding, so <b>this one says no</b> for now.",
+    verdict:'no', verified:'Verified 12 Jun 2026 · PM-KISAN',
+    checklist:["Land record in family name (not on file)"],
+    note:"If land is later added to your profile, I'll re-check automatically." },
+};
+const CATS = [
+  { title:'Health', emoji:'🏥', count:'8 schemes' },
+  { title:'Pension', emoji:'👵', count:'6 schemes' },
+  { title:'Women & child', emoji:'👧', count:'9 schemes' },
+  { title:'Education', emoji:'📚', count:'12 schemes' },
+  { title:'Money & insurance', emoji:'💳', count:'7 schemes' },
+  { title:'Farming', emoji:'🌾', count:'5 schemes' },
+];
+
+function renderHome() {
+  const host = document.getElementById('cat_host');
+  const wrap = document.createElement('div'); wrap.className = 'cat-scroll';
+  CATS.forEach(c => {
+    const t = document.createElement('button'); t.className = 'cat-tile';
+    t.innerHTML = `<span class="ct-badge">${c.emoji}</span><span class="ct-title">${c.title}</span><span class="ct-meta">${c.count}</span>`;
+    t.onclick = () => { openDiscovery(); };
+    wrap.appendChild(t);
+  });
+  host.appendChild(wrap);
+}
+
+/* ===== Discovery flow ===== */
+function openDiscovery() {
+  showView('chat');
+  const c = chat(); c.innerHTML = '';
+  window.GC.appendUser(c, 'Mere liye kaunsi scheme hai?');
+  window.GC.status(c, 'Aapki profile se schemes match kar raha hoon', 1300).then(() => {
+    window.GC.appendAi(c, "Aapki profile (Jhansi · anganwadi · 4 log · Riya 3 mahine) se maine 6 schemes nikaale. Yeh top 3 sabse zaroori hain — tap karke eligibility aur checklist dekho:");
+    setTimeout(() => {
+      ['sukanya','pmmvy','vidhva'].forEach((id, n) => setTimeout(() => appendScheme(c, id), n * 300));
+      setTimeout(() => offerAudit(c), 1100);
+    }, 500);
+  });
+}
+
+function openLifeEvent() {
+  showView('chat');
+  const c = chat(); c.innerHTML = '';
+  window.GC.appendAi(c, "Aapne bataya tha Riya 3 mahine ki ho gayi hai 🎉 — uske liye 6 entitlements khulte hain. In dono ko aapne abhi tak nahi liya:");
+  setTimeout(() => {
+    ['sukanya','pmmvy'].forEach((id, n) => setTimeout(() => appendScheme(c, id), n * 300));
+    setTimeout(() => { window.GC.appendAi(c, "Sukanya sabse keemti hai — 21 saal mein ~₹1.5 lakh tax-free. Kholna hai?"); }, 900);
+  }, 600);
+}
+
+function appendScheme(c, id) {
+  const s = SCHEMES[id];
+  const card = document.createElement('div'); card.className = 'scheme-card';
+  card.innerHTML = `
+    <div class="sc-top">
+      <span class="sc-emoji">${s.emoji}</span>
+      <span class="sc-head"><span class="sc-name">${s.name}</span><span class="sc-cat">${s.cat}</span></span>
+      <span class="verdict ${s.verdict}">${s.verdict==='yes'?'✓ Eligible':s.verdict==='no'?'Not eligible':'Check'}</span>
+    </div>
+    <div class="sc-why">${s.why}</div>
+    ${s.verdict==='yes'?`<div class="sc-amount">${s.amount}</div>`:''}
+    <div class="sc-foot"><span class="sc-verified">${s.verified}</span><span class="sc-open">Open ${s.verdict==='yes'?'checklist':'detail'} →</span></div>`;
+  card.onclick = () => openScheme(id);
+  c.appendChild(card); c.scrollTop = c.scrollHeight;
+}
+
+function offerAudit(c) {
+  window.GC.appendChips(c, [
+    { text: '👨‍👩‍👧 Run a family audit (maa, pati, bachche)' },
+    { text: 'Aur schemes dikhao' },
+  ], (chip) => {
+    window.GC.appendUser(c, chip.text.replace(/^👨‍👩‍👧 /,''));
+    if (chip.text.includes('audit')) {
+      window.GC.status(c, 'Poore parivaar ke liye check kar raha hoon', 1200).then(() => {
+        window.GC.appendAi(c, "Maine sabke liye alag-alag check kiya — yeh sabse important miss tha:");
+        setTimeout(() => { appendScheme(c, 'vidhva'); setTimeout(() => window.GC.appendAi(c, "Aapki maa ke liye yeh ₹15,000/saal ka scheme chhoot raha tha. Baaki sab already covered hain. 👍"), 500); }, 400);
+      });
+    } else {
+      window.GC.appendAi(c, "Theek hai —"); setTimeout(() => { appendScheme(c, 'immun'); appendScheme(c, 'pmkisan'); }, 400);
+    }
+  });
+}
+
+function openScheme(id) {
+  const s = SCHEMES[id];
+  showView('chat');
+  const c = chat();
+  // keep thread if already in chat; otherwise start fresh
+  if (!c.children.length) window.GC.appendUser(c, s.name + ' ke baare mein batao');
+  window.GC.appendAi(c, s.verdict==='yes' ? `${s.name} — aap eligible hain. Yeh lagega:` : `${s.name} — abhi eligible nahi. Wajah niche:`);
+  setTimeout(() => {
+    const card = document.createElement('div'); card.className = 'detail-card';
+    card.innerHTML = `
+      <div class="dc-h"><span class="verdict ${s.verdict}">${s.verdict==='yes'?'✓ Eligible':s.verdict==='no'?'Not eligible':'Check'}</span> ${s.name}</div>
+      ${s.checklist.map(ci => `<div class="dc-row"><svg class="dc-check" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dc-t">${ci}</span></div>`).join('')}
+      <div class="dc-note">${s.note}</div>
+      ${s.verdict==='yes' ? `<button class="dc-cta" onclick="showToast('Reminder set — main aapko guide karunga')">Set a reminder &amp; show me the checklist</button><button class="dc-cta ghost" onclick="showToast('Ek tap mein human helpline se baat — coming soon')">Talk to a human helper</button>` : `<button class="dc-cta ghost" onclick="showToast('Profile update hone par main dobara check karunga')">Re-check if my details change</button>`}`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+  }, 500);
+}
+
+function chatAsk() {
+  const c = chat();
+  window.GC.appendUser(c, 'Yeh sach mein free hai na? Koi agent ko paisa toh nahi dena?');
+  setTimeout(() => window.GC.appendAi(c, "Bilkul free hai — yeh sarkari yojana hai, koi fees nahi. Agar koi ₹200–500 maange, woh sirf form bharne ka charge le raha hai. Main woh kaam aapke saath muft mein kar deta hoon. 🙏"), 500);
+}
+
+function showToast(t) { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => e.classList.remove('show'), 2200); }
+
+(function init() {
+  if (window.JDS && window.JDS.renderIcons) window.JDS.renderIcons();
+  renderHome();
+  const q = (new URLSearchParams(location.search).get('q') || '').toLowerCase();
+  if (q.includes('sukanya')) { setTimeout(() => openScheme('sukanya'), 200); }
+  else if (q.includes('pension') || q.includes('maa')) { setTimeout(() => openScheme('vidhva'), 200); }
+  else if (q) { setTimeout(openDiscovery, 200); }
+})();
+</script>
+</body>
+</html>

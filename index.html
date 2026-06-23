@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0078ad">
+<title>Sarkari Sathi · Government Services — JioBharatIQ</title>
+<link rel="stylesheet" href="shared/jds-tokens.css?v=3">
+<link rel="stylesheet" href="shared/ambient-glow.css">
+<style>
+  body { background: var(--surface-default); }
+  .phone-frame { background: var(--surface-default); }
+  :root { --va: var(--sparkle-50); --va-soft: var(--sparkle-20); --va-deep: var(--sparkle-60); }
+
+  /* ============= HEADER ============= */
+  .top-bar { height: 52px; padding: 0 var(--space-4); display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0; z-index: 5; }
+  .top-bar .back-btn {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--surface-ghost); border: none;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; color: var(--text-high);
+  }
+  .top-bar .vbadge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-pill);
+    background: var(--va-soft); color: var(--va); font-size: 10px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase;
+  }
+  .top-bar .vbadge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--va); }
+
+  /* ============= BODY ============= */
+  .body-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+
+  /* ============= HERO BAND ============= */
+  .hero-band {
+    background:
+      radial-gradient(120% 80% at 80% 0%, var(--sparkle-30) 0%, rgba(236,247,255,0) 65%),
+      radial-gradient(100% 70% at 0% 30%, rgba(216,239,254,0.7) 0%, rgba(255,255,255,0) 60%),
+      var(--surface-default);
+    padding: 4px var(--space-4) 18px;
+  }
+  .hero-band h1 { font-size: 26px; line-height: 1.12; font-weight: 600; color: var(--text-high); letter-spacing: -0.6px; margin-bottom: 6px; }
+  .hero-band h1 .accent { color: var(--va); }
+  .hero-band p { font-size: 13px; line-height: 1.4; color: var(--text-low); font-weight: 500; }
+
+  /* ============= PROACTIVE PRIORITY CARD ============= */
+  .priority-card {
+    margin: 14px var(--space-4) 0; background: linear-gradient(135deg, #b5530a 0%, #f06d0f 95%);
+    color: #fff; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+    text-decoration: none; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 8px 24px rgba(240,109,15,0.22); position: relative; overflow: hidden; border: none; font-family: var(--font); text-align: left; width: calc(100% - 2*var(--space-4));
+  }
+  .priority-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 60% at 100% 0%, rgba(255,255,255,0.16) 0%, transparent 60%); pointer-events: none; }
+  .priority-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(240,109,15,0.30); }
+  .priority-card:active { transform: scale(0.98); }
+  .priority-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.18); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .priority-body { flex: 1; min-width: 0; position: relative; }
+  .priority-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: rgba(255,255,255,0.9); margin-bottom: 2px; }
+  .priority-tag .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: livePulse 1.6s ease-in-out infinite; }
+  @keyframes livePulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .priority-card h2 { font-size: 15.5px; font-weight: 600; line-height: 1.2; letter-spacing: -0.2px; margin-bottom: 3px; }
+  .priority-card .priority-meta { font-size: 12px; line-height: 1.35; opacity: 0.9; font-weight: 500; }
+  .priority-arrow { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.18); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  /* ============= USE CASE CARDS ============= */
+  .section-h { font-size: 11px; font-weight: 600; color: var(--text-low); letter-spacing: 0.6px; text-transform: uppercase; padding: 0 var(--space-4); margin: 22px 0 10px; }
+  .vertical-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 var(--space-4); }
+  .uc-card {
+    border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 14px; background: var(--surface-default);
+    text-decoration: none; color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 10px;
+    transition: all 0.18s; position: relative; overflow: hidden; min-height: 132px;
+  }
+  .uc-card.wide { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; }
+  .uc-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 80% at 100% 0%, var(--uc-tint, var(--primary-20)) 0%, transparent 55%); opacity: 0.7; pointer-events: none; }
+  .uc-card:hover { border-color: var(--uc-ic, var(--va)); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .uc-card:active { transform: scale(0.98); }
+  .uc-card .uc-icon-wrap { width: 38px; height: 38px; border-radius: 11px; background: var(--uc-icon-bg, var(--primary-20)); color: var(--uc-ic, var(--surface-bold)); display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0; }
+  .uc-card .uc-title { position: relative; flex: 1; min-width: 0; }
+  .uc-card h2 { font-size: 14.5px; font-weight: 600; line-height: 1.15; color: var(--text-high); letter-spacing: -0.1px; margin: 0 0 3px; }
+  .uc-card .uc-quote { font-size: 11px; line-height: 1.32; color: var(--text-low); font-weight: 500; }
+  .uc-card .uc-pill { position: absolute; top: 12px; right: 12px; font-size: 8.5px; font-weight: 700; letter-spacing: 0.4px; padding: 2px 7px; border-radius: 999px; background: var(--surface-ghost); color: var(--text-low); }
+
+  /* per-bet tints (JDS brand tones) */
+  .uc-sarkari  { --uc-tint: rgba(246,243,255,0.85); --uc-icon-bg: var(--primary-20);   --uc-ic: var(--primary-50); }
+  .uc-yuvaan   { --uc-tint: rgba(221,254,242,0.85); --uc-icon-bg: var(--secondary-20); --uc-ic: var(--secondary-50); }
+  .uc-bus      { --uc-tint: rgba(236,247,255,0.9);  --uc-icon-bg: var(--sparkle-20);   --uc-ic: var(--sparkle-50); }
+  .uc-challan  { --uc-tint: rgba(254,245,230,0.95); --uc-icon-bg: #fdeccb;             --uc-ic: #b5530a; }
+  .uc-rail     { --uc-tint: rgba(236,247,255,0.9);  --uc-icon-bg: var(--sparkle-20);   --uc-ic: var(--sparkle-50); }
+
+  /* ============= CONTINUE STRIP ============= */
+  .continue-row { display: flex; gap: 10px; overflow-x: auto; padding: 0 var(--space-4) 4px; scroll-behavior: smooth; }
+  .continue-row::-webkit-scrollbar { display: none; }
+  .continue-card { flex-shrink: 0; min-width: 232px; max-width: 250px; border: 1px solid var(--stroke-subtle); border-radius: 14px; padding: 12px 14px; background: var(--surface-default); text-decoration: none; color: inherit; cursor: pointer; transition: all 0.15s; display: flex; flex-direction: column; gap: 4px; }
+  .continue-card:hover { border-color: var(--va); transform: translateY(-2px); }
+  .continue-card .cc-tag { font-size: 10px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: var(--va); margin-bottom: 2px; }
+  .continue-card h3 { font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--text-high); letter-spacing: -0.1px; }
+  .continue-card .cc-meta { font-size: 11px; line-height: 1.35; color: var(--text-low); font-weight: 500; }
+
+  .body-scroll-pad { height: 18px; }
+
+  /* ============= CHAT DOCK ============= */
+  .chat-dock { flex-shrink: 0; padding: 10px var(--space-4) calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--surface-default); border-top: 1px solid var(--stroke-subtle); }
+  .chat-dock-inner { background: var(--surface-ghost); border: 1px solid var(--stroke-subtle); border-radius: var(--radius-pill); padding: 4px 4px 4px 16px; display: flex; align-items: center; gap: 8px; transition: border-color 0.15s, background 0.15s; }
+  .chat-dock-inner:focus-within { background: var(--surface-default); border-color: var(--va); }
+  .chat-dock-input { flex: 1; border: none; outline: none; background: transparent; font-family: var(--font); font-size: 14px; color: var(--text-high); padding: 8px 0; min-width: 0; }
+  .chat-dock-input::placeholder { color: var(--text-low); }
+  .chat-dock-mic, .chat-dock-send { width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--va); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: transform 0.15s; }
+  .chat-dock-mic:hover { transform: scale(1.05); }
+  .chat-dock-send { display: none; }
+  .chat-dock-inner.has-text .chat-dock-mic { display: none; }
+  .chat-dock-inner.has-text .chat-dock-send { display: flex; }
+
+  /* ============= VOICE OVERLAY ============= */
+  .voice-overlay { position: fixed; inset: 0; background: var(--surface-default); z-index: 9999; display: none; flex-direction: column; align-items: center; padding: 0 24px; }
+  .voice-overlay.open { display: flex; }
+  .voice-overlay .vo-top { width: 100%; max-width: 390px; padding: 16px 0; display: flex; justify-content: flex-end; }
+  .voice-overlay .vo-close { width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--surface-ghost); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .voice-overlay .vo-body { flex: 1; width: 100%; max-width: 390px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 24px; }
+  .voice-overlay .vo-label { font-size: 22px; font-weight: 600; color: var(--text-high); line-height: 1.3; }
+  .voice-overlay .vo-sub { font-size: var(--text-body); color: var(--text-low); line-height: 1.4; }
+  .voice-overlay .vo-transcript { background: var(--surface-ghost); border-radius: 16px; padding: 14px 18px; font-size: var(--text-body); line-height: 1.4; color: var(--text-high); max-width: 320px; margin-top: 8px; display: none; }
+  .voice-overlay.has-transcript .vo-transcript { display: block; }
+  .voice-overlay .vo-bottom { width: 100%; max-width: 390px; padding: 24px 0 max(24px, env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; }
+  .voice-overlay .vo-mic { width: 72px; height: 72px; border-radius: 50%; border: none; background: var(--va); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; }
+  .voice-overlay .vo-mic.recording { background: var(--error); animation: pulseRecord 1s ease-in-out infinite; }
+  @keyframes pulseRecord { 0%, 100% { box-shadow: 0 0 0 0 rgba(250,47,64,0.6); } 50% { box-shadow: 0 0 0 16px rgba(250,47,64,0); } }
+
+  @media (min-width: 600px) {
+    .phone-frame { box-shadow: var(--shadow-lg); border-radius: 32px; margin-top: 24px; height: calc(100vh - 48px); }
+    body { background: var(--surface-moderate); }
+  }
+</style>
+</head>
+<body>
+<div class="phone-frame" id="phoneFrame">
+
+  <!-- Header -->
+  <div class="top-bar">
+    <button class="back-btn" onclick="window.history.length>1?window.history.back():null" aria-label="Back">
+      <span data-icon="chevron-left" data-size="20"></span>
+    </button>
+    <span class="vbadge"><span class="dot"></span>Government Services</span>
+  </div>
+
+  <div class="body-scroll">
+
+    <!-- Hero -->
+    <div class="hero-band">
+      <h1>Sarkari kaam,<br>ab <span class="accent">awaaz se</span>.</h1>
+      <p>Schemes, internships, bus tickets, challans, trains — bolo, ho jayega. In your language.</p>
+    </div>
+
+    <!-- Proactive priority card (returning state hero) -->
+    <button class="priority-card" onclick="window.location.href='challan-sathi.html?from=landing&proactive=1'">
+      <span class="priority-icon"><span data-icon="bell" data-size="22"></span></span>
+      <span class="priority-body">
+        <span class="priority-tag"><span class="live-dot"></span>New today · Challan Sathi</span>
+        <h2>₹1,000 over-speeding challan on UP32&nbsp;DJ&nbsp;4521</h2>
+        <span class="priority-meta">Pay today and the 50% early discount applies — ₹500. Tap to clear by voice.</span>
+      </span>
+      <span class="priority-arrow"><span data-icon="chevron-right" data-size="16"></span></span>
+    </button>
+
+    <!-- 5 use cases -->
+    <div class="section-h">What do you need from the government?</div>
+    <div class="vertical-grid">
+
+      <a class="uc-card uc-sarkari wide" href="sarkari-sathi.html?from=landing">
+        <div class="uc-icon-wrap"><span data-icon="document" data-size="21"></span></div>
+        <div class="uc-title">
+          <h2>Sarkari Sathi</h2>
+          <div class="uc-quote">Find every scheme &amp; benefit you're owed — pension, scholarship, Sukanya…</div>
+        </div>
+        <span class="uc-pill">P0</span>
+      </a>
+
+      <a class="uc-card uc-yuvaan" href="yuvaan.html?from=landing">
+        <div class="uc-icon-wrap"><span data-icon="briefcase" data-size="21"></span></div>
+        <div class="uc-title">
+          <h2>Yuvaan</h2>
+          <div class="uc-quote">Internships matched to you — eligibility, fit, pre-fill</div>
+        </div>
+        <span class="uc-pill">P0</span>
+      </a>
+
+      <a class="uc-card uc-bus" href="bus-sathi.html?from=landing">
+        <div class="uc-icon-wrap"><span data-icon="arrow-right" data-size="21" data-stroke="true"></span></div>
+        <div class="uc-title">
+          <h2>Bus Sathi</h2>
+          <div class="uc-quote">Book any state bus by voice — pay, track, share</div>
+        </div>
+        <span class="uc-pill">P0</span>
+      </a>
+
+      <a class="uc-card uc-challan" href="challan-sathi.html?from=landing">
+        <div class="uc-icon-wrap"><span data-icon="bell" data-size="21"></span></div>
+        <div class="uc-title">
+          <h2>Challan Sathi</h2>
+          <div class="uc-quote">Check &amp; pay traffic fines — discounts applied</div>
+        </div>
+        <span class="uc-pill">P0</span>
+      </a>
+
+      <a class="uc-card uc-rail" href="rail-sathi.html?from=landing">
+        <div class="uc-icon-wrap"><span data-icon="stopwatch" data-size="21"></span></div>
+        <div class="uc-title">
+          <h2>Rail Sathi</h2>
+          <div class="uc-quote">PNR, live status, coach, platform &amp; meals</div>
+        </div>
+        <span class="uc-pill">P1</span>
+      </a>
+
+    </div>
+
+    <!-- Continue strip (light history) -->
+    <div class="section-h">Pick up where you left off</div>
+    <div class="continue-row">
+      <a class="continue-card" href="sarkari-sathi.html?from=landing&q=sukanya">
+        <div class="cc-tag">Sarkari Sathi</div>
+        <h3>Sukanya Samriddhi — opening checklist</h3>
+        <div class="cc-meta">For Riya · saved 2 days ago</div>
+      </a>
+      <a class="continue-card" href="bus-sathi.html?from=landing&q=track">
+        <div class="cc-tag">Bus Sathi</div>
+        <h3>Surat → Patna · tomorrow 6:15 AM</h3>
+        <div class="cc-meta">Ticket booked · track live</div>
+      </a>
+      <a class="continue-card" href="yuvaan.html?from=landing&q=resume">
+        <div class="cc-tag">Yuvaan</div>
+        <h3>Ashok Leyland, Indore internship</h3>
+        <div class="cc-meta">Profile pre-filled · finish on PMIS</div>
+      </a>
+      <a class="continue-card" href="rail-sathi.html?from=landing&q=status">
+        <div class="cc-tag">Rail Sathi</div>
+        <h3>Charminar Express · PNR 8424…</h3>
+        <div class="cc-meta">On the way to Chennai</div>
+      </a>
+    </div>
+
+    <div class="body-scroll-pad"></div>
+  </div>
+
+  <!-- Chat dock -->
+  <div class="chat-dock">
+    <div class="chat-dock-inner" id="chatDockInner">
+      <input type="text" class="chat-dock-input" id="chatDockInput" placeholder='Bolo… "meri maa ko pension milegi kya?"' autocomplete="off" />
+      <button class="chat-dock-mic" id="chatDockMic" aria-label="Open voice"><span data-icon="mic" data-size="18"></span></button>
+      <button class="chat-dock-send" id="chatDockSend" aria-label="Send"><span data-icon="chevron-right" data-size="18"></span></button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Voice overlay -->
+<div class="voice-overlay" id="voiceOverlay" role="dialog" aria-modal="true" aria-label="Voice input">
+  <div class="vo-top"><button class="vo-close" id="voClose" aria-label="Close"><span data-icon="close" data-size="20"></span></button></div>
+  <div class="vo-body">
+    <div class="ambient-glow" id="voGlow" data-state="idle"><div class="halo h2"></div><div class="halo"></div><div class="orb"></div></div>
+    <div class="vo-label" id="voLabel">Boliye, main sun raha hoon</div>
+    <div class="vo-sub" id="voSub">Try: "Bhopal mein mechanical internship" ya "bike pe challan hai kya?"</div>
+    <div class="vo-transcript" id="voTranscript"></div>
+  </div>
+  <div class="vo-bottom"><button class="vo-mic" id="voMic" aria-label="Start recording"><span data-icon="mic" data-size="28"></span></button></div>
+</div>
+
+<script src="shared/icons.js"></script>
+<script>
+/* ===== keyword router ===== */
+const ROUTING = [
+  { keywords: ['scheme','yojana','pension','scholarship','sukanya','eligible','entitlement','benefit','kaunsi','maa','pmmvy','ration','subsidy','kisan','widow'],
+    target: 'sarkari-sathi.html', label: 'Sarkari Sathi' },
+  { keywords: ['internship','intern','pmis','apprentice','naukri','job','stipend','yuvaan','mechanical','fitter','iti'],
+    target: 'yuvaan.html', label: 'Yuvaan' },
+  { keywords: ['bus','ticket','seat','rtc','msrtc','upsrtc','travel','jaana','jana','patna','pune'],
+    target: 'bus-sathi.html', label: 'Bus Sathi' },
+  { keywords: ['challan','fine','traffic','penalty','helmet','speeding','rto','e-challan'],
+    target: 'challan-sathi.html', label: 'Challan Sathi' },
+  { keywords: ['train','pnr','rail','coach','platform','meal','irctc','express','kahan'],
+    target: 'rail-sathi.html', label: 'Rail Sathi' },
+];
+function route(text) {
+  const lower = (text || '').toLowerCase();
+  for (const r of ROUTING) for (const k of r.keywords) if (lower.includes(k)) return r;
+  return null;
+}
+
+const overlayEl = document.getElementById('voiceOverlay');
+const voLabel = document.getElementById('voLabel');
+const voSub = document.getElementById('voSub');
+const voTranscript = document.getElementById('voTranscript');
+const voMic = document.getElementById('voMic');
+const voClose = document.getElementById('voClose');
+const voGlow = document.getElementById('voGlow');
+
+function setLabel(l, s) { voLabel.textContent = l; voSub.textContent = s || ''; voSub.style.display = s ? 'block' : 'none'; }
+function openVoice() {
+  overlayEl.classList.remove('has-transcript'); voTranscript.textContent = '';
+  setLabel('Boliye, main sun raha hoon', 'Try: "Bhopal mein mechanical internship" ya "bike pe challan hai kya?"');
+  overlayEl.classList.add('open');
+  // demo: simulate a recognised utterance after a beat
+  voGlow.setAttribute('data-state','listening'); voMic.classList.add('recording');
+  setTimeout(() => simulateHeard('Meri bike pe koi challan hai?'), 2200);
+}
+function simulateHeard(text) {
+  voMic.classList.remove('recording'); voGlow.setAttribute('data-state','thinking');
+  overlayEl.classList.add('has-transcript'); voTranscript.textContent = '"' + text + '"';
+  const r = route(text);
+  if (r) { setLabel('Heading to ' + r.label, 'One moment…'); setTimeout(() => window.location.href = r.target + '?from=landing-voice&q=' + encodeURIComponent(text), 800); }
+  else { setLabel('Got it — pick a card below', 'Or try saying it another way.'); }
+}
+voClose.addEventListener('click', () => { overlayEl.classList.remove('open'); voGlow.setAttribute('data-state','idle'); voMic.classList.remove('recording'); });
+voMic.addEventListener('click', () => simulateHeard('Meri maa ko pension milegi kya?'));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlayEl.classList.contains('open')) voClose.click(); });
+
+/* ===== chat dock ===== */
+const input = document.getElementById('chatDockInput');
+const inner = document.getElementById('chatDockInner');
+const mic = document.getElementById('chatDockMic');
+const send = document.getElementById('chatDockSend');
+function dispatch(text) {
+  const q = (text || '').trim(); if (!q) return;
+  const r = route(q);
+  if (r) { inner.style.borderColor = 'var(--success)'; setTimeout(() => window.location.href = r.target + '?from=landing-chat&q=' + encodeURIComponent(q), 200); }
+  else { overlayEl.classList.add('has-transcript'); voTranscript.textContent = '"' + q + '"'; setLabel('Pick a card or use voice', "Couldn't auto-route that."); overlayEl.classList.add('open'); }
+}
+input.addEventListener('input', () => inner.classList.toggle('has-text', !!input.value.trim()));
+input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); dispatch(input.value); } });
+send.addEventListener('click', () => dispatch(input.value));
+mic.addEventListener('click', openVoice);
+</script>
+</body>
+</html>
