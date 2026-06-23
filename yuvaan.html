@@ -186,13 +186,13 @@ function showView(name) { document.querySelectorAll('.view').forEach(v => v.clas
 function chat() { return document.getElementById('chat'); }
 
 const OPENINGS = {
-  ashok:  { logo:'🚛', co:'Ashok Leyland', role:'Mechanical apprentice', loc:'Indore, MP · 38 km', match:'94% match', stipend:'₹9,000/mo', grant:'+₹6,000 grant', dur:'12 months', source:'PM Internship Scheme',
-    why:"Matches your ITI fitter trade exactly, near Bhopal, highest stipend of the three.",
-    gap:"This listing wants <b>basic spoken English</b> for the interview." },
-  tata:   { logo:'🏭', co:'Tata Motors', role:'Production trainee', loc:'Pune, MH · 780 km', match:'88% match', stipend:'₹9,000/mo', grant:'+₹6,000 grant', dur:'12 months', source:'PM Internship Scheme',
-    why:"Strong brand, big intake — but Pune is far from home.", gap:null },
-  forge:  { logo:'⚙️', co:'Bharat Forge', role:'Shop-floor intern', loc:'Indore, MP · 40 km', match:'82% match', stipend:'₹9,000/mo', grant:'+₹6,000 grant', dur:'6 months', source:'PM Internship Scheme',
-    why:"Close to home, shorter duration if you want to test the waters.", gap:null },
+  ashok:  { logo:'🚛', co:'Ashok Leyland', role:'Mechanical apprentice', loc:'Indore · 38 km', match:'Best match', stipend:'₹9,000/mahina', grant:'+₹6,000 grant', dur:'12 mahine', source:'PM Internship Scheme',
+    why:"Aapki ITI fitter trade se bilkul match, ghar ke paas, aur sabse zyada paisa.",
+    gap:"Is interview ke liye <b>thodi spoken English</b> chahiye." },
+  tata:   { logo:'🏭', co:'Tata Motors', role:'Production trainee', loc:'Pune · 780 km', match:'Good match', stipend:'₹9,000/mahina', grant:'+₹6,000 grant', dur:'12 mahine', source:'PM Internship Scheme',
+    why:"Bada brand, zyada seats — par Pune ghar se door hai.", gap:null },
+  forge:  { logo:'⚙️', co:'Bharat Forge', role:'Shop-floor intern', loc:'Indore · 40 km', match:'Good match', stipend:'₹9,000/mahina', grant:'+₹6,000 grant', dur:'6 mahine', source:'PM Internship Scheme',
+    why:"Ghar ke paas, aur sirf 6 mahine — try karna ho toh sahi hai.", gap:null },
 };
 
 function renderHome() {
@@ -209,8 +209,8 @@ function renderHome() {
 function openSearch() {
   showView('chat'); const c = chat(); c.innerHTML = '';
   window.GC.appendUser(c, 'Mechanic ka kaam, Bhopal ya Indore');
-  window.GC.status(c, 'PMIS + NCS + NATS listings scan kar raha hoon', 1300).then(() => {
-    window.GC.appendAi(c, "Aapki ITI fitter trade ke hisaab se 12 openings mile. Yeh top 3 — stipend, brand aur ghar se doori se ranked:");
+  window.GC.status(c, 'Aapke liye internship dhoondh raha hoon', 1300).then(() => {
+    window.GC.appendAi(c, "Aapke liye 12 internship mile. Yeh top 3 hain — sabse achhi sabse upar. Tap karke dekho:");
     setTimeout(() => { ['ashok','tata','forge'].forEach((id,n) => setTimeout(() => appendOpening(c, id), n*300)); }, 500);
   });
 }
@@ -234,13 +234,13 @@ function openOpening(id, fresh) {
   const o = OPENINGS[id];
   showView('chat'); const c = chat();
   if (fresh) c.innerHTML = '';
-  window.GC.appendAi(c, `${o.co} — ${o.why} ${o.source} ke through.`);
+  window.GC.appendAi(c, `${o.co} — ${o.why}`);
   setTimeout(() => {
     const card = document.createElement('div'); card.className = 'detail-card';
     card.innerHTML = `
-      <div class="dc-h">✓ You meet every requirement</div>
-      ${['Age 21–24 ✓ (you are 22)','Family income under ₹8L ✓','ITI / diploma ✓','Not in IIT/IIM/medical ✓','No parallel govt scheme ✓'].map(t => `<div class="dc-row"><svg class="dc-check" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dc-t">${t}</span></div>`).join('')}
-      <div class="dc-note">I can pre-fill your PMIS profile from your saved details + your DigiLocker ITI mark-sheet. You'll only do the Aadhaar face-auth on the official PMIS app — I never hit Submit for you.</div>`;
+      <div class="dc-h">✓ Aap is internship ke liye eligible ho</div>
+      ${['Umar 21–24 ✓ (aap 22)','Family income ₹8L se kam ✓','ITI / diploma ✓','IIT/IIM/medical nahi ✓','Koi aur govt scheme nahi ✓'].map(t => `<div class="dc-row"><svg class="dc-check" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dc-t">${t}</span></div>`).join('')}
+      <div class="dc-note">Main aapki details aur ITI marksheet PMIS form mein bhar dunga. Aap sirf PMIS app par face-scan karoge — Submit aap hi dabaoge.</div>`;
     c.appendChild(card); c.scrollTop = c.scrollHeight;
     if (o.gap) { setTimeout(() => appendGap(c, o), 600); }
     else { setTimeout(() => appendApplyChips(c, id), 600); }
@@ -248,12 +248,12 @@ function openOpening(id, fresh) {
 }
 
 function appendGap(c, o) {
-  window.GC.appendAi(c, "Ek cheez dhyaan dene ki —");
+  window.GC.appendAi(c, "Bas ek cheez —");
   setTimeout(() => {
     const card = document.createElement('div'); card.className = 'gap-card';
     card.innerHTML = `
-      <div class="gp-h">⚡ Skill gap to close</div>
-      <div class="gp-t">${o.gap} Aapne bataya tha English thodi kamzor hai. Inse 2 hafte mein theek ho jayegi — dono free hain:</div>
+      <div class="gp-h">⚡ Ek skill seekhni hai</div>
+      <div class="gp-t">${o.gap} 2 hafte mein theek ho jayegi — dono free hain:</div>
       <div class="gp-actions">
         <button class="gp-btn" onclick="goEnglish()"><span class="gpi">💬</span><span><span>JBIQ English Learning</span><span class="gps">Interview ke liye situational English</span></span></button>
         <button class="gp-btn" onclick="showToast('TCS iON course opening…')"><span class="gpi">🎓</span><span><span>TCS iON · DigiSaksham</span><span class="gps">Free certified spoken-English course</span></span></button>
@@ -264,18 +264,18 @@ function appendGap(c, o) {
 }
 
 function appendApplyChips(c, id) {
-  window.GC.appendChips(c, [{ text: 'Pre-fill &amp; take me to PMIS' }, { text: 'Save for later' }], (chip) => {
+  window.GC.appendChips(c, [{ text: 'Form bhar do &amp; PMIS pe le chalo' }, { text: 'Baad mein' }], (chip) => {
     window.GC.appendUser(c, chip.text.replace('&amp;','&'));
-    if (chip.text.includes('Pre-fill')) {
-      window.GC.status(c, 'Profile + DigiLocker certificate pre-fill kar raha hoon', 1400).then(() => {
-        window.GC.appendAi(c, "Ho gaya — aapki details aur ITI mark-sheet PMIS form mein bhar di. Ab sirf official PMIS app par Aadhaar face-auth karna hai. Main aapko wahin le jaa raha hoon.");
+    if (chip.text.includes('bhar')) {
+      window.GC.status(c, 'Form bhar raha hoon', 1400).then(() => {
+        window.GC.appendAi(c, "Ho gaya — form bhar diya. Ab sirf PMIS app par face-scan karna hai. Le chalta hoon.");
         setTimeout(() => {
           const card = document.createElement('div'); card.className = 'detail-card';
-          card.innerHTML = `<div class="dc-h">Handoff to PMIS app</div><div class="dc-row"><span class="dc-t">📋 Profile pre-filled — 11 of 11 fields</span></div><div class="dc-row"><span class="dc-t">📎 ITI mark-sheet attached from DigiLocker</span></div><div class="dc-note">The face-auth and final Submit happen on the government app — that's the rule, and it protects you. I'll keep this saved here so you can come back anytime.</div><button class="dc-cta" onclick="showToast('Opening PM Internship app…')">Open PMIS app to finish →</button>`;
+          card.innerHTML = `<div class="dc-h">PMIS app par bhej raha hoon</div><div class="dc-row"><span class="dc-t">📋 Form bhar diya — 11 me se 11 fields</span></div><div class="dc-row"><span class="dc-t">📎 ITI marksheet DigiLocker se laga di</span></div><div class="dc-note">Face-scan aur Submit sarkari app par hote hain — yeh niyam hai, aur isse aap surakshit ho. Maine ise yahan save kar diya hai.</div><button class="dc-cta" onclick="showToast('Opening PM Internship app…')">PMIS app kholo aur finish karo →</button>`;
           c.appendChild(card); c.scrollTop = c.scrollHeight;
         }, 500);
       });
-    } else { window.GC.appendAi(c, "Save kar diya — home screen par 'in-progress' mein milega. Jab ready ho, wahin se finish kar lena. 👍"); }
+    } else { window.GC.appendAi(c, "Save kar diya — home par 'in-progress' mein milega. Jab ready ho, wahin se finish kar lena. 👍"); }
   });
 }
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#6d17ce">
-<title>Sarkari Sathi — JioBharatIQ</title>
+<title>Scheme Sathi — JioBharatIQ</title>
 <link rel="stylesheet" href="shared/jds-tokens.css?v=3">
 <link rel="stylesheet" href="shared/guided-chat.css?v=4">
 <style>
@@ -34,17 +34,14 @@
   .profile-bar .pb-meta { font-size: 11.5px; color: var(--text-low); font-weight: 500; margin-top: 1px; }
   .profile-bar .pb-edit { font-size: 11.5px; font-weight: 600; color: var(--vert-accent); background: none; border: none; cursor: pointer; font-family: var(--font); flex-shrink: 0; }
 
-  /* ===== PROACTIVE NUDGE ===== */
-  .nudge-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; text-align: left; border: none; cursor: pointer; font-family: var(--font);
-    border-radius: 16px; padding: 15px 16px; background: linear-gradient(135deg, #6d17ce 0%, #9c65fe 95%); color: #fff; position: relative; overflow: hidden; transition: transform 0.15s; }
-  .nudge-card:hover { transform: translateY(-2px); }
-  .nudge-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 60% at 100% 0%, rgba(255,255,255,0.15) 0%, transparent 60%); pointer-events: none; }
-  .nudge-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; opacity: 0.9; margin-bottom: 6px; }
-  .nudge-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: livePulse 1.6s infinite; }
-  @keyframes livePulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
-  .nudge-card h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.2px; line-height: 1.25; }
-  .nudge-card p { font-size: 12.5px; opacity: 0.92; line-height: 1.4; margin-top: 5px; }
-  .nudge-card .nudge-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; background: rgba(255,255,255,0.18); padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  /* ===== RECENT CHECKS — de-emphasised (history kept quiet, at the bottom) ===== */
+  .section-h.subtle { color: var(--grey-60); margin-top: var(--space-5); }
+  .recent-list.subtle { gap: 1px; }
+  .recent-list.subtle .recent-row { border: none; background: transparent; padding: 9px 6px; }
+  .recent-list.subtle .recent-row:hover { border: none; background: var(--surface-ghost); }
+  .recent-list.subtle .recent-row .rr-ic { width: 26px; height: 26px; font-size: 13px; background: var(--surface-ghost); color: var(--text-low); }
+  .recent-list.subtle .recent-row .rr-name { font-size: 12.5px; font-weight: 500; color: var(--text-low); }
+  .recent-list.subtle .verdict { background: transparent; padding: 0; font-size: 10px; }
 
   /* ===== BIG ENTRY ===== */
   .entry-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: var(--surface-ghost); cursor: pointer; transition: transform 0.15s; text-align: left; border: 1px solid var(--stroke-subtle); font-family: var(--font); }
@@ -126,7 +123,7 @@
   <div class="view active" id="view-home">
     <div class="top-bar">
       <button class="icon-btn" onclick="window.location.href='index.html'" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-      <div class="title-area"><div class="t1">Sarkari Sathi</div><div class="t2">Schemes &amp; entitlements you're owed</div></div>
+      <div class="title-area"><div class="t1">Scheme Sathi</div><div class="t2">Schemes &amp; entitlements you're owed</div></div>
     </div>
 
     <div class="view-body">
@@ -137,38 +134,30 @@
         <button class="pb-edit" onclick="showToast('Profile is encrypted & used only to match schemes')">Edit</button>
       </div>
 
-      <!-- proactive life-event nudge -->
-      <button class="nudge-card" onclick="openLifeEvent()">
-        <div class="nudge-tag"><span class="dot"></span>New for you · life event</div>
-        <h2>Beti Riya hui hai — 6 benefits aapke liye</h2>
-        <p>Sukanya Samriddhi, PMMVY ka ₹5,000, immunisation reminders aur 3 aur. Aapne abhi tak inme se 2 hi liye hain.</p>
-        <span class="nudge-cta">Dekho kya milega →</span>
-      </button>
-
       <!-- big entry -->
       <button class="entry-card" onclick="openDiscovery()">
         <span class="ec-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
-        <span class="ec-text"><span class="ec-title">Mere liye kaunsi scheme hai?</span><span class="ec-sub">Aapki profile se ranked, eligibility-checked list — bolo ya tap karo.</span></span>
+        <span class="ec-text"><span class="ec-title">Mere liye kaunsi scheme hai?</span><span class="ec-sub">Aapki profile se, sirf wahi schemes jo aapko milenge — bolo ya tap karo.</span></span>
       </button>
-
-      <!-- recent checks (light history) -->
-      <div class="section-h">Recently checked</div>
-      <div class="recent-list">
-        <button class="recent-row" onclick="openScheme('vidhva')">
-          <span class="rr-ic">👵</span>
-          <span class="rr-text"><span class="rr-name">Maa ki pension — Vidhva Sahay (Gujarat)</span><span class="rr-meta">Checked 4 days ago</span></span>
-          <span class="verdict yes">✓ Eligible</span>
-        </button>
-        <button class="recent-row" onclick="openScheme('pmkisan')">
-          <span class="rr-ic">🌾</span>
-          <span class="rr-text"><span class="rr-name">PM-KISAN</span><span class="rr-meta">Checked 1 week ago</span></span>
-          <span class="verdict no">Not eligible</span>
-        </button>
-      </div>
 
       <!-- browse by sector -->
       <div class="section-h">Browse by need</div>
       <div id="cat_host"></div>
+
+      <!-- recent checks (light history, de-emphasised, at the bottom) -->
+      <div class="section-h subtle">Recently checked</div>
+      <div class="recent-list subtle">
+        <button class="recent-row" onclick="openScheme('vidhva')">
+          <span class="rr-ic">👵</span>
+          <span class="rr-text"><span class="rr-name">Maa ki pension — Vidhva Sahay</span><span class="rr-meta">4 days ago</span></span>
+          <span class="verdict yes">Milega</span>
+        </button>
+        <button class="recent-row" onclick="openScheme('pmkisan')">
+          <span class="rr-ic">🌾</span>
+          <span class="rr-text"><span class="rr-name">PM-KISAN</span><span class="rr-meta">1 week ago</span></span>
+          <span class="verdict no">Nahi milega</span>
+        </button>
+      </div>
     </div>
 
     <div class="gc-input-dock">
@@ -189,7 +178,7 @@
   <div class="view" id="view-chat">
     <div class="top-bar">
       <button class="icon-btn" onclick="showView('home')" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-      <div class="title-area"><div class="t1">Sarkari Sathi</div><div class="t2">Finding what you're owed</div></div>
+      <div class="title-area"><div class="t1">Scheme Sathi</div><div class="t2">Finding what you're owed</div></div>
     </div>
     <div class="guided-chat" id="chat"></div>
     <div class="gc-input-dock">
@@ -215,34 +204,35 @@
 <script>
 function showView(name) { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.getElementById('view-' + name).classList.add('active'); const b = document.querySelector('#view-' + name + ' .view-body'); if (b) b.scrollTop = 0; }
 function chat() { return document.getElementById('chat'); }
+function vLabel(v) { return v === 'yes' ? '✓ Milega' : v === 'no' ? 'Nahi milega' : 'Dekhna hoga'; }
 
 /* ===== Scheme DB (structured rules decide; copy explains) ===== */
 const SCHEMES = {
-  sukanya:  { emoji:'👧', name:'Sukanya Samriddhi Yojana', cat:'Women & girl child · Central', amount:'8.2% tax-free · ~₹1.5L corpus at 21',
-    why:"Riya is under 10, so the account can still be opened. <b>You're eligible</b> — open before she turns 10 to get the full tenure.",
-    verdict:'yes', verified:'Verified 12 Jun 2026 · myScheme',
-    checklist:["Riya's birth certificate","Your Aadhaar + a photo","₹250 to open (₹250–₹1.5L/yr after)","Nearest Post Office or any public-sector bank"],
-    note:"Address-only, fully offline at the Post Office. I've kept the checklist ready — tap below for the nearest branch." },
-  pmmvy:    { emoji:'🤱', name:'PMMVY — Maternity Benefit', cat:'Women & child · Central', amount:'₹5,000 in instalments',
-    why:"First living child registered in the last few months — <b>you qualify</b> for the ₹5,000 maternity benefit. You hadn't claimed this yet.",
-    verdict:'yes', verified:'Verified 12 Jun 2026 · myScheme',
-    checklist:["MCP card / pregnancy registration","Bank account seeded with Aadhaar","First ANC checkup record"],
-    note:"Claimed at your Anganwadi centre — which you already work at. I can pre-fill the form details." },
-  vidhva:   { emoji:'👵', name:'Vidhva Sahay Yojana (state)', cat:'Pension · Gujarat', amount:'₹1,250 / month',
-    why:"Central IGNWPS needs a BPL listing, which she isn't on — <b>that one says no</b>. But Gujarat's state widow pension has a higher income limit, and <b>she qualifies</b> there.",
-    verdict:'yes', verified:'Verified 9 Jun 2026 · e-Samaj Kalyan',
-    checklist:["Husband's death certificate","Age proof (62)","Income certificate","Bank passbook + Aadhaar"],
-    note:"The default assumption is 'not eligible' — the most common Bharat mistake. The state scheme is worth ~₹15,000/year." },
-  immun:    { emoji:'💉', name:'Free Immunisation Schedule', cat:'Health · Central', amount:'Free at any PHC',
-    why:"Riya's vaccines are due on a fixed schedule. <b>Free</b> at your nearest PHC — I'll remind you a day before each one.",
-    verdict:'yes', verified:'Verified 12 Jun 2026 · MoHFW',
-    checklist:["Riya's MCP / vaccination card","Visit nearest PHC on the due date"],
-    note:"Next due: BCG booster window. Want a reminder set?" },
-  pmkisan:  { emoji:'🌾', name:'PM-KISAN', cat:'Agriculture · Central', amount:'₹6,000 / year',
-    why:"PM-KISAN needs cultivable land in the family's name. Your profile shows no land holding, so <b>this one says no</b> for now.",
-    verdict:'no', verified:'Verified 12 Jun 2026 · PM-KISAN',
-    checklist:["Land record in family name (not on file)"],
-    note:"If land is later added to your profile, I'll re-check automatically." },
+  sukanya:  { emoji:'👧', name:'Sukanya Samriddhi Yojana', cat:'Beti ke liye', amount:'₹1.5 lakh milega (21 saal mein)',
+    why:"Riya abhi 10 saal se choti hai, isliye account khul sakta hai. Jitni jaldi kholein, utna zyada paisa.",
+    verdict:'yes', verified:'Source: myScheme · 12 Jun 2026',
+    checklist:["Riya ka birth certificate","Aapka Aadhaar + ek photo","₹250 se account khulta hai","Nazdeeki Post Office ya bank"],
+    note:"Post Office par offline khulta hai. Checklist taiyaar hai — niche tap karein." },
+  pmmvy:    { emoji:'🤱', name:'PMMVY — Maternity Benefit', cat:'Maa-bachche ke liye', amount:'₹5,000 milega',
+    why:"Pehle bachche par ₹5,000 milte hain. Aapne abhi tak liya nahi — le sakte ho.",
+    verdict:'yes', verified:'Source: myScheme · 12 Jun 2026',
+    checklist:["MCP card / pregnancy registration","Aadhaar se juda bank account","Pehla ANC checkup record"],
+    note:"Aapke Anganwadi centre par hi mil jayega. Main form bhar deta hoon." },
+  vidhva:   { emoji:'👵', name:'Vidhva Sahay Yojana', cat:'Pension · Gujarat', amount:'₹1,250 har mahine',
+    why:"Maa BPL list mein nahi, isliye central pension nahi milegi. Par Gujarat ki state pension <b>mil jayegi</b>.",
+    verdict:'yes', verified:'Source: e-Samaj Kalyan · 9 Jun 2026',
+    checklist:["Pati ka death certificate","Umar ka proof (62)","Income certificate","Bank passbook + Aadhaar"],
+    note:"Zyadatar log maan lete hain ki nahi milega — yahi galti hai. Yeh saal ka ~₹15,000 hai." },
+  immun:    { emoji:'💉', name:'Free tike (Immunisation)', cat:'Health', amount:'Bilkul free',
+    why:"Riya ke tike fix schedule par free milte hain — main har baar ek din pehle yaad dila dunga.",
+    verdict:'yes', verified:'Source: MoHFW · 12 Jun 2026',
+    checklist:["Riya ka vaccination card","Due date par nazdeeki PHC jaayein"],
+    note:"Agla tika: BCG booster. Reminder laga doon?" },
+  pmkisan:  { emoji:'🌾', name:'PM-KISAN', cat:'Kisan', amount:'₹6,000 har saal',
+    why:"Iske liye family ke naam zameen honi chahiye. Aapke records mein zameen nahi, isliye abhi nahi milega.",
+    verdict:'no', verified:'Source: PM-KISAN · 12 Jun 2026',
+    checklist:["Family ke naam zameen ka record (nahi mila)"],
+    note:"Profile mein zameen add hone par main dobara check kar lunga." },
 };
 const CATS = [
   { title:'Health', emoji:'🏥', count:'8 schemes' },
@@ -270,23 +260,13 @@ function openDiscovery() {
   showView('chat');
   const c = chat(); c.innerHTML = '';
   window.GC.appendUser(c, 'Mere liye kaunsi scheme hai?');
-  window.GC.status(c, 'Aapki profile se schemes match kar raha hoon', 1300).then(() => {
-    window.GC.appendAi(c, "Aapki profile (Jhansi · anganwadi · 4 log · Riya 3 mahine) se maine 6 schemes nikaale. Yeh top 3 sabse zaroori hain — tap karke eligibility aur checklist dekho:");
+  window.GC.status(c, 'Aapke liye schemes dhoondh raha hoon', 1300).then(() => {
+    window.GC.appendAi(c, "Maine aapki profile dekhi. Aap in 3 schemes ke liye eligible ho. Har card par likha hai kitna milega — tap karke dekho kaise lena hai:");
     setTimeout(() => {
       ['sukanya','pmmvy','vidhva'].forEach((id, n) => setTimeout(() => appendScheme(c, id), n * 300));
       setTimeout(() => offerAudit(c), 1100);
     }, 500);
   });
-}
-
-function openLifeEvent() {
-  showView('chat');
-  const c = chat(); c.innerHTML = '';
-  window.GC.appendAi(c, "Aapne bataya tha Riya 3 mahine ki ho gayi hai 🎉 — uske liye 6 entitlements khulte hain. In dono ko aapne abhi tak nahi liya:");
-  setTimeout(() => {
-    ['sukanya','pmmvy'].forEach((id, n) => setTimeout(() => appendScheme(c, id), n * 300));
-    setTimeout(() => { window.GC.appendAi(c, "Sukanya sabse keemti hai — 21 saal mein ~₹1.5 lakh tax-free. Kholna hai?"); }, 900);
-  }, 600);
 }
 
 function appendScheme(c, id) {
@@ -296,11 +276,11 @@ function appendScheme(c, id) {
     <div class="sc-top">
       <span class="sc-emoji">${s.emoji}</span>
       <span class="sc-head"><span class="sc-name">${s.name}</span><span class="sc-cat">${s.cat}</span></span>
-      <span class="verdict ${s.verdict}">${s.verdict==='yes'?'✓ Eligible':s.verdict==='no'?'Not eligible':'Check'}</span>
+      <span class="verdict ${s.verdict}">${vLabel(s.verdict)}</span>
     </div>
     <div class="sc-why">${s.why}</div>
     ${s.verdict==='yes'?`<div class="sc-amount">${s.amount}</div>`:''}
-    <div class="sc-foot"><span class="sc-verified">${s.verified}</span><span class="sc-open">Open ${s.verdict==='yes'?'checklist':'detail'} →</span></div>`;
+    <div class="sc-foot"><span class="sc-verified">${s.verified}</span><span class="sc-open">${s.verdict==='yes'?'Kaise lena hai':'Kyun nahi'} →</span></div>`;
   card.onclick = () => openScheme(id);
   c.appendChild(card); c.scrollTop = c.scrollHeight;
 }
@@ -328,14 +308,14 @@ function openScheme(id) {
   const c = chat();
   // keep thread if already in chat; otherwise start fresh
   if (!c.children.length) window.GC.appendUser(c, s.name + ' ke baare mein batao');
-  window.GC.appendAi(c, s.verdict==='yes' ? `${s.name} — aap eligible hain. Yeh lagega:` : `${s.name} — abhi eligible nahi. Wajah niche:`);
+  window.GC.appendAi(c, s.verdict==='yes' ? `${s.name} — aapko yeh milega. Bas itna chahiye:` : `${s.name} — abhi nahi milega. Wajah:`);
   setTimeout(() => {
     const card = document.createElement('div'); card.className = 'detail-card';
     card.innerHTML = `
-      <div class="dc-h"><span class="verdict ${s.verdict}">${s.verdict==='yes'?'✓ Eligible':s.verdict==='no'?'Not eligible':'Check'}</span> ${s.name}</div>
+      <div class="dc-h"><span class="verdict ${s.verdict}">${vLabel(s.verdict)}</span> ${s.name}</div>
       ${s.checklist.map(ci => `<div class="dc-row"><svg class="dc-check" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dc-t">${ci}</span></div>`).join('')}
       <div class="dc-note">${s.note}</div>
-      ${s.verdict==='yes' ? `<button class="dc-cta" onclick="showToast('Reminder set — main aapko guide karunga')">Set a reminder &amp; show me the checklist</button><button class="dc-cta ghost" onclick="showToast('Ek tap mein human helpline se baat — coming soon')">Talk to a human helper</button>` : `<button class="dc-cta ghost" onclick="showToast('Profile update hone par main dobara check karunga')">Re-check if my details change</button>`}`;
+      ${s.verdict==='yes' ? `<button class="dc-cta" onclick="showToast('Reminder laga diya — main aapko guide karunga')">Reminder lagao &amp; checklist do</button><button class="dc-cta ghost" onclick="showToast('Ek tap mein kisi insaan se baat — coming soon')">Kisi insaan se baat karo</button>` : `<button class="dc-cta ghost" onclick="showToast('Details badlein toh main dobara check karunga')">Details badlein toh dobara check karo</button>`}`;
     c.appendChild(card); c.scrollTop = c.scrollHeight;
   }, 500);
 }
