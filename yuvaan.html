@@ -29,13 +29,9 @@
   .profile-bar .pb-meta { font-size: 11.5px; color: var(--text-low); font-weight: 500; margin-top: 1px; }
   .profile-bar .pb-edit { font-size: 11.5px; font-weight: 600; color: var(--vert-accent-dark); background: none; border: none; cursor: pointer; font-family: var(--font); flex-shrink: 0; }
 
-  /* eligibility verdict (returning) */
-  .verdict-card { margin: var(--space-3) var(--space-4) 0; border-radius: 16px; padding: 15px 16px; background: linear-gradient(135deg, #014c3b 0%, #00ad8b 95%); color: #fff; position: relative; overflow: hidden; }
-  .verdict-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 60% at 100% 0%, rgba(255,255,255,0.15) 0%, transparent 60%); }
-  .verdict-card .vc-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; opacity: 0.9; margin-bottom: 6px; }
-  .verdict-card .vc-check { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.2); display: inline-flex; align-items: center; justify-content: center; }
-  .verdict-card h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.2px; }
-  .verdict-card p { font-size: 12.5px; opacity: 0.92; line-height: 1.4; margin-top: 5px; }
+  /* slim eligibility status (shown once, on home) */
+  .elig-pill { display: inline-flex; align-items: center; gap: 7px; margin: var(--space-3) 0 0 var(--space-4); padding: 8px 13px; border-radius: 999px; background: var(--secondary-20); color: var(--secondary-60); font-size: 12px; font-weight: 600; }
+  .elig-pill .ep-check { width: 16px; height: 16px; border-radius: 50%; background: var(--secondary-50); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
   /* in-progress application (light history) */
   .resume-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; display: flex; align-items: center; gap: 13px; padding: 14px; border-radius: 14px; border: 1px solid var(--stroke-subtle); background: var(--surface-default); cursor: pointer; transition: all 0.15s; text-align: left; font-family: var(--font); }
@@ -114,30 +110,29 @@
         <button class="pb-edit" onclick="showToast('Profile reused for pre-fill — never submitted without you')">Edit</button>
       </div>
 
-      <!-- PMIS eligibility cleared (returning) -->
-      <div class="verdict-card">
-        <div class="vc-tag"><span class="vc-check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>PM Internship Scheme</div>
-        <h2>You're eligible — check cleared</h2>
-        <p>Age 22 ✓ · income under ₹8L ✓ · ITI ✓ · no parallel scheme ✓. Round 2 is open. 12 openings match you.</p>
-      </div>
+      <!-- PMIS eligibility — shown once, slim (full check happens in the flow) -->
+      <div class="elig-pill"><span class="ep-check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>PMIS ke liye eligible · Round 2 chaalu</div>
 
-      <!-- in-progress application -->
+      <!-- the one application already in progress -->
+      <div class="section-h">Aapki application chal rahi hai</div>
       <button class="resume-card" onclick="openApplication('ashok')">
         <span class="rc-logo">🚛</span>
         <span class="rc-text">
           <span class="rc-co">Ashok Leyland · Indore</span>
-          <span class="rc-meta">Mechanical apprentice · profile pre-filled · finish on PMIS</span>
+          <span class="rc-meta">Form bhar diya · ab PMIS app par finish karo</span>
           <span class="rc-prog"><span class="rc-fill" style="width:80%"></span></span>
         </span>
       </button>
 
-      <button class="entry-card" onclick="openSearch()">
-        <span class="ec-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
-        <span class="ec-text"><span class="ec-title">Aur internship dhoondo</span><span class="ec-sub">Bolo: "mechanic ka kaam, Bhopal ya Indore" — ranked by stipend &amp; fit.</span></span>
-      </button>
-
-      <div class="section-h">Your matches</div>
+      <!-- other matched openings -->
+      <div class="section-h">Aapke liye aur internship</div>
       <div id="match_host" style="margin:0 var(--space-4); display:flex; flex-direction:column; gap:8px;"></div>
+
+      <!-- find more -->
+      <button class="entry-card" onclick="openSearch()" style="margin-top:var(--space-4)">
+        <span class="ec-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+        <span class="ec-text"><span class="ec-title">Aur internship dhoondo</span><span class="ec-sub">Bolo: "mechanic ka kaam, Bhopal ya Indore"</span></span>
+      </button>
     </div>
 
     <div class="gc-input-dock">
@@ -224,7 +219,7 @@ function appendOpening(c, id) {
       <span class="oc-head"><span class="oc-co">${o.co}</span><span class="oc-role">${o.role}</span></span>
       <span class="oc-match">${o.match}</span>
     </div>
-    <div class="oc-tags"><span class="oc-tag pay">${o.stipend}</span><span class="oc-tag pay">${o.grant}</span><span class="oc-tag">${o.dur}</span></div>
+    <div class="oc-tags"><span class="oc-tag pay">${o.stipend} ${o.grant}</span><span class="oc-tag">${o.dur}</span></div>
     <div class="oc-foot"><span class="oc-loc">📍 ${o.loc}</span><span class="oc-open">View &amp; pre-fill →</span></div>`;
   card.onclick = () => openOpening(id);
   c.appendChild(card); c.scrollTop = c.scrollHeight;
@@ -234,17 +229,11 @@ function openOpening(id, fresh) {
   const o = OPENINGS[id];
   showView('chat'); const c = chat();
   if (fresh) c.innerHTML = '';
-  window.GC.appendAi(c, `${o.co} — ${o.why}`);
+  window.GC.appendAi(c, `${o.co} — ${o.why} Aap iske liye eligible ho ✓`);
   setTimeout(() => {
-    const card = document.createElement('div'); card.className = 'detail-card';
-    card.innerHTML = `
-      <div class="dc-h">✓ Aap is internship ke liye eligible ho</div>
-      ${['Umar 21–24 ✓ (aap 22)','Family income ₹8L se kam ✓','ITI / diploma ✓','IIT/IIM/medical nahi ✓','Koi aur govt scheme nahi ✓'].map(t => `<div class="dc-row"><svg class="dc-check" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dc-t">${t}</span></div>`).join('')}
-      <div class="dc-note">Main aapki details aur ITI marksheet PMIS form mein bhar dunga. Aap sirf PMIS app par face-scan karoge — Submit aap hi dabaoge.</div>`;
-    c.appendChild(card); c.scrollTop = c.scrollHeight;
-    if (o.gap) { setTimeout(() => appendGap(c, o), 600); }
-    else { setTimeout(() => appendApplyChips(c, id), 600); }
-  }, 500);
+    if (o.gap) appendGap(c, o);
+    else appendApplyChips(c, id);
+  }, 700);
 }
 
 function appendGap(c, o) {
