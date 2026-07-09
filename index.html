@@ -82,6 +82,16 @@
   .uc-bus      { --uc-tint: rgba(236,247,255,0.9);  --uc-icon-bg: var(--sparkle-20);   --uc-ic: var(--sparkle-50); }
   .uc-challan  { --uc-tint: rgba(254,245,230,0.95); --uc-icon-bg: #fdeccb;             --uc-ic: #b5530a; }
   .uc-rail     { --uc-tint: rgba(236,247,255,0.9);  --uc-icon-bg: var(--sparkle-20);   --uc-ic: var(--sparkle-50); }
+  .uc-passport { --uc-tint: rgba(236,247,255,0.9);  --uc-icon-bg: var(--sparkle-20);   --uc-ic: var(--sparkle-50); }
+  .uc-pan      { --uc-tint: rgba(221,254,242,0.85); --uc-icon-bg: var(--secondary-20); --uc-ic: var(--secondary-50); }
+  .uc-card .uc-pill.new { background: var(--secondary-20); color: var(--secondary-60); }
+
+  /* suggested-prompt chips above the input — makes chat onboarding intuitive */
+  .dock-suggest { display: flex; gap: 7px; overflow-x: auto; padding: 0 0 9px; scrollbar-width: none; }
+  .dock-suggest::-webkit-scrollbar { display: none; }
+  .dock-suggest button { flex: 0 0 auto; background: var(--surface-ghost); border: 1px solid var(--stroke-subtle); color: var(--text-high); border-radius: 999px; padding: 7px 13px; font-family: var(--font); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: transform 0.15s; }
+  .dock-suggest button:hover { transform: scale(1.03); border-color: var(--va); }
+  .dock-suggest button:active { transform: scale(0.97); }
 
   /* ============= CONTINUE STRIP ============= */
   .continue-row { display: flex; gap: 10px; overflow-x: auto; padding: 0 var(--space-4) 4px; scroll-behavior: smooth; }
@@ -208,6 +218,27 @@
 
     </div>
 
+    <!-- Services: apply for a document (distinct from discovery bets above) -->
+    <div class="section-h">Apply for a document · new</div>
+    <div class="vertical-grid">
+      <a class="uc-card uc-passport" href="passport-sathi.html?from=landing">
+        <div class="uc-icon-wrap"><span data-icon="document" data-size="21"></span></div>
+        <div class="uc-title">
+          <h2>Passport Sathi</h2>
+          <div class="uc-quote">Apply, book appointment, document checklist &amp; status</div>
+        </div>
+        <span class="uc-pill new">New</span>
+      </a>
+      <a class="uc-card uc-pan" href="pan-sathi.html?from=landing">
+        <div class="uc-icon-wrap"><span data-icon="chip" data-size="21" data-stroke="true"></span></div>
+        <div class="uc-title">
+          <h2>PAN Sathi</h2>
+          <div class="uc-quote">Instant e-PAN via Aadhaar — fully online, no visit</div>
+        </div>
+        <span class="uc-pill new">New</span>
+      </a>
+    </div>
+
     <!-- Continue strip (light history) -->
     <div class="section-h">Pick up where you left off</div>
     <div class="continue-row">
@@ -226,6 +257,11 @@
         <h3>Ashok Leyland, Indore internship</h3>
         <div class="cc-meta">Profile pre-filled · finish on PMIS</div>
       </a>
+      <a class="continue-card" href="passport-sathi.html?from=landing&q=status">
+        <div class="cc-tag">Passport Sathi</div>
+        <h3>PSK appointment · 18 Jul, 10:15 AM</h3>
+        <div class="cc-meta">Pune · document checklist ready</div>
+      </a>
       <a class="continue-card" href="rail-sathi.html?from=landing&q=status">
         <div class="cc-tag">Rail Sathi</div>
         <h3>Charminar Express · PNR 8424…</h3>
@@ -238,6 +274,13 @@
 
   <!-- Chat dock -->
   <div class="chat-dock">
+    <div class="dock-suggest" id="dockSuggest">
+      <button>Kaunsi scheme milegi?</button>
+      <button>Passport ke documents?</button>
+      <button>Bike pe challan hai?</button>
+      <button>Naya PAN chahiye</button>
+      <button>Internship dhoondo</button>
+    </div>
     <div class="chat-dock-inner" id="chatDockInner">
       <input type="text" class="chat-dock-input" id="chatDockInput" placeholder='Bolo… "meri maa ko pension milegi kya?"' autocomplete="off" />
       <button class="chat-dock-mic" id="chatDockMic" aria-label="Open voice"><span data-icon="mic" data-size="18"></span></button>
@@ -273,6 +316,10 @@ const ROUTING = [
     target: 'challan-sathi.html', label: 'Challan Sathi' },
   { keywords: ['train','pnr','rail','coach','platform','meal','irctc','express','kahan'],
     target: 'rail-sathi.html', label: 'Rail Sathi' },
+  { keywords: ['passport','psk','passport seva','appointment','visa'],
+    target: 'passport-sathi.html', label: 'Passport Sathi' },
+  { keywords: ['pan','e-pan','tan','income tax'],
+    target: 'pan-sathi.html', label: 'PAN Sathi' },
 ];
 function route(text) {
   const lower = (text || '').toLowerCase();
@@ -323,6 +370,7 @@ input.addEventListener('input', () => inner.classList.toggle('has-text', !!input
 input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); dispatch(input.value); } });
 send.addEventListener('click', () => dispatch(input.value));
 mic.addEventListener('click', openVoice);
+document.querySelectorAll('#dockSuggest button').forEach(b => b.addEventListener('click', () => dispatch(b.textContent)));
 </script>
 </body>
 </html>

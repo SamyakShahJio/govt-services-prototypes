@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#00ad8b">
+<title>PAN Sathi — JioBharatIQ</title>
+<link rel="stylesheet" href="shared/jds-tokens.css?v=3">
+<link rel="stylesheet" href="shared/guided-chat.css?v=4">
+<style>
+  body { background: var(--white); } .phone-frame { background: var(--white); }
+  :root { --vert-accent: var(--secondary-50); --vert-accent-light: var(--secondary-20); --vert-accent-dark: var(--secondary-60);
+          --v-accent: var(--secondary-50); --v-accent-soft: var(--secondary-20); }
+
+  .top-bar { height: 56px; padding: 0 var(--space-4); display: flex; align-items: center; gap: var(--space-3); background: var(--white); flex-shrink: 0; position: relative; z-index: 30; }
+  .top-bar .icon-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--surface-ghost); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; color: var(--grey-100); }
+  .top-bar .title-area { flex: 1; min-width: 0; }
+  .top-bar .title-area .t1 { font-size: 16px; font-weight: 600; color: var(--grey-100); }
+  .top-bar .title-area .t2 { font-size: 11px; font-weight: 500; color: var(--grey-60); }
+
+  .view { display: none; flex: 1; flex-direction: column; overflow: hidden; } .view.active { display: flex; }
+  .view-body { flex: 1; overflow-y: auto; padding: var(--space-3) 0 var(--space-7); }
+  .section-h { font-size: 11px; font-weight: 600; color: var(--grey-60); letter-spacing: 0.6px; text-transform: uppercase; margin: var(--space-5) var(--space-4) var(--space-3); }
+
+  .profile-bar { display: flex; align-items: center; gap: 10px; margin: var(--space-3) var(--space-4) 0; padding: 11px 13px; border: 1px solid var(--stroke-subtle); border-radius: 14px; }
+  .profile-bar .pb-av { width: 38px; height: 38px; border-radius: 50%; background: var(--vert-accent-light); color: var(--vert-accent-dark); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; flex-shrink: 0; }
+  .profile-bar .pb-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .profile-bar .pb-name { font-size: 14px; font-weight: 600; color: var(--grey-100); }
+  .profile-bar .pb-meta { font-size: 11.5px; color: var(--text-low); font-weight: 500; margin-top: 1px; }
+  .profile-bar .pb-edit { font-size: 11.5px; font-weight: 600; color: var(--vert-accent-dark); background: none; border: none; cursor: pointer; font-family: var(--font); flex-shrink: 0; }
+
+  /* PAN card visual (returning: your existing PAN) */
+  .pan-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; border-radius: 16px; padding: 16px; background: linear-gradient(135deg, #014c3b 0%, #00ad8b 95%); color: #fff; position: relative; overflow: hidden; text-align: left; border: none; cursor: pointer; font-family: var(--font); transition: transform 0.15s; }
+  .pan-card:hover { transform: translateY(-2px); }
+  .pan-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 60% at 100% 0%, rgba(255,255,255,0.15) 0%, transparent 60%); }
+  .pan-card .pc-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; opacity: 0.9; margin-bottom: 8px; }
+  .pan-card .pc-no { font-size: 22px; font-weight: 700; letter-spacing: 2px; }
+  .pan-card .pc-name { font-size: 12.5px; opacity: 0.92; margin-top: 4px; font-weight: 500; }
+  .pan-card .pc-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 13px; }
+  .pan-card .pc-linked { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 999px; }
+  .pan-card .pc-dl { font-size: 12px; font-weight: 600; }
+
+  .entry-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: var(--surface-ghost); cursor: pointer; transition: transform 0.15s; text-align: left; border: 1px solid var(--stroke-subtle); font-family: var(--font); }
+  .entry-card:hover { transform: translateY(-2px); border-color: var(--vert-accent); }
+  .entry-card .ec-ic { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; background: var(--vert-accent); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .entry-card .ec-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .entry-card .ec-title { font-size: 15px; font-weight: 600; color: var(--grey-100); }
+  .entry-card .ec-sub { font-size: 12px; font-weight: 500; color: var(--text-low); margin-top: 3px; line-height: 1.35; }
+
+  .qa-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: var(--space-3) var(--space-4) 0; }
+  .qa-tile { border: 1px solid var(--grey-40); border-radius: 12px; padding: 13px 12px; background: #fff; cursor: pointer; font-family: var(--font); display: flex; align-items: center; gap: 10px; transition: all 0.15s; text-align: left; }
+  .qa-tile:hover { border-color: var(--vert-accent); transform: translateY(-2px); }
+  .qa-tile .qa-ic { width: 32px; height: 32px; border-radius: 9px; background: var(--vert-accent-light); display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+  .qa-tile .qa-l { font-size: 12.5px; font-weight: 600; color: var(--grey-100); line-height: 1.2; }
+
+  .prompt-hint { font-size: 11px; font-weight: 600; color: var(--text-low); letter-spacing: 0.4px; text-transform: uppercase; margin: var(--space-5) var(--space-4) var(--space-2); }
+  .prompt-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 0 var(--space-4) 4px; scrollbar-width: none; }
+  .prompt-scroll::-webkit-scrollbar { display: none; }
+  .prompt-chip { flex: 0 0 auto; background: var(--vert-accent-light); color: var(--vert-accent-dark); border: none; border-radius: 999px; padding: 9px 14px; font-family: var(--font); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: transform 0.15s; }
+  .prompt-chip:hover { transform: scale(1.03); }
+  .prompt-chip:active { transform: scale(0.97); }
+
+  /* instant-issue flow card */
+  .flow-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 16px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .flow-card .fc-h { font-size: 14px; font-weight: 600; color: var(--grey-100); margin-bottom: 3px; }
+  .flow-card .fc-sub { font-size: 11.5px; color: var(--text-low); font-weight: 500; margin-bottom: 13px; }
+  .flow-field { border: 1px solid var(--grey-40); border-radius: 12px; padding: 11px 13px; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .flow-field .ff-ic { font-size: 17px; }
+  .flow-field .ff-t { flex: 1; min-width: 0; }
+  .flow-field .ff-l { font-size: 10.5px; font-weight: 600; color: var(--text-low); text-transform: uppercase; letter-spacing: 0.3px; }
+  .flow-field .ff-v { font-size: 13.5px; font-weight: 600; color: var(--grey-100); letter-spacing: 1px; }
+  .flow-field .ff-ok { color: var(--success); }
+  .flow-cta { width: 100%; margin-top: 4px; background: var(--vert-accent); color: #fff; border: none; border-radius: 999px; padding: 12px; font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .flow-cta:disabled { opacity: 0.5; }
+  /* OTP */
+  .otp-row { display: flex; gap: 8px; justify-content: center; margin: 6px 0 12px; }
+  .otp-box { width: 44px; height: 50px; border: 1.5px solid var(--grey-40); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: var(--grey-100); }
+  .otp-box.fill { border-color: var(--vert-accent); background: var(--vert-accent-light); }
+
+  /* e-PAN issued result */
+  .issued-card { align-self: stretch; background: linear-gradient(135deg, #ddfef2 0%, #fff 100%); border: 1px solid var(--secondary-40); border-radius: 16px; padding: 16px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .issued-card .is-h { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--success); margin-bottom: 10px; }
+  .issued-card .is-no { font-size: 20px; font-weight: 700; letter-spacing: 2px; color: var(--grey-100); }
+  .issued-card .is-meta { font-size: 12px; color: var(--text-low); font-weight: 500; margin-top: 3px; }
+  .issued-card .is-actions { display: flex; gap: 8px; margin-top: 13px; }
+  .issued-card .is-btn { flex: 1; border: 1px solid var(--secondary-40); background: #fff; border-radius: 999px; padding: 10px; font-family: var(--font); font-size: 12.5px; font-weight: 600; color: var(--vert-accent-dark); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .issued-card .is-btn.primary { background: var(--vert-accent); border-color: var(--vert-accent); color: #fff; }
+
+  /* correction picker */
+  .corr-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 16px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .corr-card .cc-h { font-size: 14px; font-weight: 600; color: var(--grey-100); margin-bottom: 12px; }
+  .corr-opt { display: flex; align-items: center; gap: 11px; padding: 11px 12px; border: 1px solid var(--stroke-subtle); border-radius: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.15s; }
+  .corr-opt:hover { border-color: var(--vert-accent); }
+  .corr-opt.sel { border-color: var(--vert-accent); background: var(--vert-accent-light); }
+  .corr-opt .co-tick { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--grey-40); flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: transparent; }
+  .corr-opt.sel .co-tick { background: var(--vert-accent); border-color: var(--vert-accent); color: #fff; }
+  .corr-opt .co-l { font-size: 13.5px; font-weight: 600; color: var(--grey-100); }
+  .corr-cta { width: 100%; margin-top: 6px; background: var(--vert-accent); color: #fff; border: none; border-radius: 999px; padding: 12px; font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .corr-cta:disabled { opacity: 0.5; }
+
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(10px); background: var(--grey-100); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: 999px; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 200; max-width: 90%; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (min-width: 600px) { .phone-frame { box-shadow: var(--shadow-lg); border-radius: 32px; margin-top: 24px; height: calc(100vh - 48px); } body { background: var(--surface-moderate); } }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+
+  <!-- HOME -->
+  <div class="view active" id="view-home">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="window.location.href='index.html'" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="title-area"><div class="t1">PAN Sathi</div><div class="t2">Fully online · no visit needed</div></div>
+    </div>
+
+    <div class="view-body">
+      <div class="profile-bar">
+        <div class="pb-av">R</div>
+        <div class="pb-text"><div class="pb-name">Ravi Kumar</div><div class="pb-meta">Pune · Aadhaar verified</div></div>
+        <button class="pb-edit" onclick="showToast('Details reused via the open PAN API — nothing submitted without you')">Edit</button>
+      </div>
+
+      <!-- existing PAN (returning) -->
+      <button class="pan-card" onclick="downloadPan()">
+        <div class="pc-tag">💳 Your PAN</div>
+        <div class="pc-no">ABCDE 1234 F</div>
+        <div class="pc-name">RAVI KUMAR · issued via instant e-PAN</div>
+        <div class="pc-foot"><span class="pc-linked"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Aadhaar-linked</span><span class="pc-dl">Download e-PAN →</span></div>
+      </button>
+
+      <button class="entry-card" onclick="openChat()">
+        <span class="ec-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>
+        <span class="ec-text"><span class="ec-title">Naya PAN ya correction?</span><span class="ec-sub">Aadhaar se instant e-PAN 10 minute mein — poora online, koi visit nahi.</span></span>
+      </button>
+
+      <div class="qa-row">
+        <button class="qa-tile" onclick="newPan()"><span class="qa-ic">🆕</span><span class="qa-l">Instant e-PAN</span></button>
+        <button class="qa-tile" onclick="correction()"><span class="qa-ic">✏️</span><span class="qa-l">Naam/DOB fix</span></button>
+        <button class="qa-tile" onclick="downloadPan()"><span class="qa-ic">⬇️</span><span class="qa-l">Download e-PAN</span></button>
+        <button class="qa-tile" onclick="linkAadhaar()"><span class="qa-ic">🔗</span><span class="qa-l">Aadhaar link</span></button>
+      </div>
+
+      <div class="prompt-hint">Try asking</div>
+      <div class="prompt-scroll">
+        <button class="prompt-chip" onclick="newPan()">Naya PAN chahiye</button>
+        <button class="prompt-chip" onclick="askTime()">Kitna time lagega?</button>
+        <button class="prompt-chip" onclick="correction()">Naam galat hai, theek karo</button>
+        <button class="prompt-chip" onclick="downloadPan()">e-PAN download karo</button>
+      </div>
+    </div>
+
+    <div class="gc-input-dock">
+      <div class="gc-input-wrap">
+        <div class="gc-input-text"><input type="text" placeholder='Poochho… "naya PAN chahiye"' readonly onclick="openChat()"></div>
+        <div class="gc-input-actions">
+          <div class="gc-input-left"><button class="gc-input-icon-btn" aria-label="Add" onclick="openChat()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11h-7V4a1 1 0 00-2 0v7H4a1 1 0 000 2h7v7a1 1 0 002 0v-7h7a1 1 0 000-2z"/></svg></button></div>
+          <div class="gc-input-right">
+            <button class="gc-input-icon-btn" aria-label="Voice" onclick="openChat()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1zm-3 10H9a1 1 0 000 2h6a1 1 0 000-2z"/></svg></button>
+            <button class="gc-input-speak-btn" onclick="openChat()"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1z"/></svg><span>Speak</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="view" id="view-chat">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showView('home')" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="title-area"><div class="t1">PAN Sathi</div><div class="t2">Instant e-PAN · fully online</div></div>
+    </div>
+    <div class="guided-chat" id="chat"></div>
+    <div class="gc-input-dock">
+      <div class="dock-chips" id="dockChips"></div>
+      <div class="gc-input-wrap">
+        <div class="gc-input-text"><input type="text" placeholder="Reply or ask about your PAN…" readonly onclick="chatAsk()"></div>
+        <div class="gc-input-actions">
+          <div class="gc-input-left"><button class="gc-input-icon-btn" aria-label="Add" onclick="chatAsk()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11h-7V4a1 1 0 00-2 0v7H4a1 1 0 000 2h7v7a1 1 0 002 0v-7h7a1 1 0 000-2z"/></svg></button></div>
+          <div class="gc-input-right">
+            <button class="gc-input-icon-btn" aria-label="Voice" onclick="chatAsk()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1zm-3 10H9a1 1 0 000 2h6a1 1 0 000-2z"/></svg></button>
+            <button class="gc-input-speak-btn" onclick="chatAsk()"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1z"/></svg><span>Speak</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="shared/icons.js"></script>
+<script src="shared/multimodal.js?v=2"></script>
+<script src="shared/guided-chat.js?v=2"></script>
+<script>
+function showView(name) { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.getElementById('view-' + name).classList.add('active'); const b = document.querySelector('#view-' + name + ' .view-body'); if (b) b.scrollTop = 0; }
+function chat() { return document.getElementById('chat'); }
+
+const DOCK_PROMPTS = [ { t: 'Instant e-PAN', fn: 'newPan' }, { t: 'Time & fees?', fn: 'askTime' }, { t: 'Name/DOB fix', fn: 'correction' }, { t: 'Download e-PAN', fn: 'downloadPan' } ];
+function renderDockChips() { const d = document.getElementById('dockChips'); if (!d) return; d.innerHTML = ''; DOCK_PROMPTS.forEach(p => { const b = document.createElement('button'); b.className = 'dock-chip'; b.textContent = p.t; b.onclick = () => window[p.fn](); d.appendChild(b); }); }
+function begin(userLine) { showView('chat'); renderDockChips(); const c = chat(); c.innerHTML = ''; if (userLine) window.GC.appendUser(c, userLine); return c; }
+
+function openChat() {
+  const c = begin();
+  window.GC.appendAi(c, "PAN ka kaam poora online ho jaata hai — koi visit nahi 💳. Kya karna hai?");
+  setTimeout(() => window.GC.appendChips(c, [
+    { text: '🆕 Naya PAN (instant e-PAN)' },
+    { text: '✏️ Naam / DOB correction' },
+    { text: '⬇️ e-PAN download' },
+  ], (chip) => { chip.text.includes('Naya') ? newPan() : chip.text.includes('correction') ? correction() : downloadPan(); }), 700);
+}
+
+/* ---- Instant e-PAN via Aadhaar (fully digital) ---- */
+function newPan() {
+  const c = begin('Naya PAN chahiye');
+  window.GC.appendAi(c, "Aapke Aadhaar se instant e-PAN 10 minute mein ban jaata hai — free, aur poora online. Bas Aadhaar OTP se verify karna hai:");
+  setTimeout(() => {
+    const card = document.createElement('div'); card.className = 'flow-card';
+    card.innerHTML = `
+      <div class="fc-h">Instant e-PAN</div>
+      <div class="fc-sub">Aadhaar-based · no documents to upload · ₹0</div>
+      <div class="flow-field"><span class="ff-ic">🆔</span><span class="ff-t"><span class="ff-l">Aadhaar</span><span class="ff-v">XXXX XXXX 4521</span></span><span class="ff-ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+      <button class="flow-cta" id="sendOtp">Send OTP to linked mobile</button>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+    card.querySelector('#sendOtp').onclick = () => { card.querySelector('#sendOtp').disabled = true; window.GC.status(c, 'OTP bhej raha hoon', 900).then(() => otpStep(c)); };
+  }, 500);
+}
+function otpStep(c) {
+  window.GC.appendAi(c, "OTP bhej diya aapke Aadhaar-linked number par. Yahan daalo:");
+  setTimeout(() => {
+    const card = document.createElement('div'); card.className = 'flow-card';
+    card.innerHTML = `
+      <div class="fc-h">Enter OTP</div>
+      <div class="fc-sub">6-digit code · valid for 10 min</div>
+      <div class="otp-row">${[0,1,2,3,4,5].map(() => `<div class="otp-box"></div>`).join('')}</div>
+      <button class="flow-cta" id="verifyOtp">Verify &amp; generate e-PAN</button>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+    // auto-fill demo OTP for the tap-through prototype
+    const boxes = card.querySelectorAll('.otp-box'); const code = '481302';
+    let i = 0; const fillTimer = setInterval(() => { if (i >= boxes.length) { clearInterval(fillTimer); return; } boxes[i].textContent = code[i]; boxes[i].classList.add('fill'); i++; }, 180);
+    card.querySelector('#verifyOtp').onclick = () => { card.querySelector('#verifyOtp').disabled = true; window.GC.status(c, 'Verify aur e-PAN generate kar raha hoon', 1500).then(() => issued(c)); };
+  }, 500);
+}
+function issued(c) {
+  window.GC.appendAi(c, "Ho gaya! 🎉 Aapka e-PAN ban gaya aur DigiLocker + MyJio mein save hai. Physical card free mein 15 din mein aa jayega.");
+  setTimeout(() => {
+    const card = document.createElement('div'); card.className = 'issued-card';
+    card.innerHTML = `
+      <div class="is-h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>e-PAN issued</div>
+      <div class="is-no">FGHIJ 6789 K</div>
+      <div class="is-meta">RAVI KUMAR · valid immediately · e-PAN PDF ready</div>
+      <div class="is-actions"><button class="is-btn primary" onclick="showToast('Downloading e-PAN PDF…')">⬇️ Download</button><button class="is-btn" onclick="showToast('Saved to DigiLocker')">DigiLocker</button></div>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+  }, 500);
+}
+
+function askTime() {
+  const c = begin('Kitna time aur kharcha lagega?');
+  window.GC.appendAi(c, "Instant e-PAN: 10 minute, bilkul free 💚. Correction/reprint: 2–3 din, ₹50–107. Sab online — kahin jaana nahi padta. Naya PAN banwaoon?");
+  setTimeout(() => window.GC.appendChips(c, [{ text: 'Haan, instant e-PAN banao' }, { text: 'Correction karni hai' }], (chip) => chip.text.includes('instant') ? newPan() : correction()), 800);
+}
+
+/* ---- Correction ---- */
+function correction() {
+  const c = begin('Naam / DOB correction karni hai');
+  window.GC.appendAi(c, "Kya theek karna hai? Jo galat hai use select karo — main sahi value Aadhaar se bhar dunga:");
+  setTimeout(() => {
+    const opts = ['Naam ki spelling', 'Date of birth', 'Photo / signature', 'Pita ka naam'];
+    const card = document.createElement('div'); card.className = 'corr-card';
+    card.innerHTML = `<div class="cc-h">Kya correct karna hai?</div>
+      ${opts.map(o => `<div class="corr-opt" data-v="${o}"><span class="co-tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="co-l">${o}</span></div>`).join('')}
+      <button class="corr-cta" disabled>Select karein</button>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+    const cta = card.querySelector('.corr-cta'); const sel = new Set();
+    card.querySelectorAll('.corr-opt').forEach(o => o.onclick = () => { o.classList.toggle('sel'); o.classList.contains('sel') ? sel.add(o.dataset.v) : sel.delete(o.dataset.v); cta.disabled = sel.size === 0; cta.textContent = sel.size ? `${sel.size} cheez correct karo →` : 'Select karein'; });
+    cta.onclick = () => { cta.disabled = true; window.GC.appendUser(c, [...sel].join(', ') + ' theek karni hai'); window.GC.status(c, 'Aadhaar se sahi value laa raha hoon aur request bhej raha hoon', 1400).then(() => {
+      window.GC.appendAi(c, "Request bhej di ✅ — Aadhaar ke hisaab se values correct kar di. 2–3 din mein updated e-PAN mil jayega, main notify kar dunga. Fees ₹50 online pay ho gayi."); }); };
+  }, 500);
+}
+
+function downloadPan() {
+  const c = begin('e-PAN download karo');
+  window.GC.status(c, 'e-PAN PDF taiyaar kar raha hoon', 900).then(() => {
+    window.GC.appendAi(c, "Yeh raha aapka e-PAN — DigiLocker se verified copy:");
+    setTimeout(() => {
+      const card = document.createElement('div'); card.className = 'issued-card';
+      card.innerHTML = `
+        <div class="is-h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>e-PAN ready</div>
+        <div class="is-no">ABCDE 1234 F</div>
+        <div class="is-meta">RAVI KUMAR · Aadhaar-linked · verified PDF</div>
+        <div class="is-actions"><button class="is-btn primary" onclick="showToast('Downloading e-PAN PDF…')">⬇️ Download PDF</button><button class="is-btn" onclick="showToast('Shared')">Share</button></div>`;
+      c.appendChild(card); c.scrollTop = c.scrollHeight;
+    }, 500);
+  });
+}
+
+function linkAadhaar() {
+  const c = begin('PAN ko Aadhaar se link karo');
+  window.GC.status(c, 'Link status check kar raha hoon', 900).then(() => window.GC.appendAi(c, "Good news — aapka PAN (ABCDE1234F) pehle se Aadhaar se linked hai ✅. Kuch karne ki zaroorat nahi. Aur kuch chahiye?"));
+}
+
+function chatAsk() {
+  const c = chat();
+  window.GC.appendUser(c, 'Yeh sach mein free hai?');
+  setTimeout(() => window.GC.appendAi(c, "Haan — instant e-PAN Income Tax department se bilkul free hai. Sirf correction ya physical reprint par chhoti fees (₹50–107) lagti hai. Poora online, koi bichauliya nahi. 🙌"), 500);
+}
+
+function showToast(t) { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => e.classList.remove('show'), 2200); }
+
+(function init() {
+  if (window.JDS && window.JDS.renderIcons) window.JDS.renderIcons();
+  const q = (new URLSearchParams(location.search).get('q') || '').toLowerCase();
+  if (q.includes('download')) setTimeout(downloadPan, 200);
+  else if (q.includes('correct') || q.includes('naam')) setTimeout(correction, 200);
+  else if (q.includes('new') || q.includes('naya') || q.includes('pan')) setTimeout(newPan, 200);
+  else if (q) setTimeout(openChat, 200);
+})();
+</script>
+</body>
+</html>

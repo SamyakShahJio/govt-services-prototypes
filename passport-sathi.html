@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0078ad">
+<title>Passport Sathi — JioBharatIQ</title>
+<link rel="stylesheet" href="shared/jds-tokens.css?v=3">
+<link rel="stylesheet" href="shared/guided-chat.css?v=4">
+<style>
+  body { background: var(--white); } .phone-frame { background: var(--white); }
+  :root { --vert-accent: var(--sparkle-50); --vert-accent-light: var(--sparkle-20); --vert-accent-dark: var(--sparkle-60);
+          --v-accent: var(--sparkle-50); --v-accent-soft: var(--sparkle-20); }
+
+  .top-bar { height: 56px; padding: 0 var(--space-4); display: flex; align-items: center; gap: var(--space-3); background: var(--white); flex-shrink: 0; position: relative; z-index: 30; }
+  .top-bar .icon-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--surface-ghost); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; color: var(--grey-100); }
+  .top-bar .title-area { flex: 1; min-width: 0; }
+  .top-bar .title-area .t1 { font-size: 16px; font-weight: 600; color: var(--grey-100); }
+  .top-bar .title-area .t2 { font-size: 11px; font-weight: 500; color: var(--grey-60); }
+
+  .view { display: none; flex: 1; flex-direction: column; overflow: hidden; } .view.active { display: flex; }
+  .view-body { flex: 1; overflow-y: auto; padding: var(--space-3) 0 var(--space-7); }
+  .section-h { font-size: 11px; font-weight: 600; color: var(--grey-60); letter-spacing: 0.6px; text-transform: uppercase; margin: var(--space-5) var(--space-4) var(--space-3); }
+
+  .profile-bar { display: flex; align-items: center; gap: 10px; margin: var(--space-3) var(--space-4) 0; padding: 11px 13px; border: 1px solid var(--stroke-subtle); border-radius: 14px; }
+  .profile-bar .pb-av { width: 38px; height: 38px; border-radius: 50%; background: var(--vert-accent-light); color: var(--vert-accent-dark); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; flex-shrink: 0; }
+  .profile-bar .pb-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .profile-bar .pb-name { font-size: 14px; font-weight: 600; color: var(--grey-100); }
+  .profile-bar .pb-meta { font-size: 11.5px; color: var(--text-low); font-weight: 500; margin-top: 1px; }
+  .profile-bar .pb-edit { font-size: 11.5px; font-weight: 600; color: var(--vert-accent-dark); background: none; border: none; cursor: pointer; font-family: var(--font); flex-shrink: 0; }
+
+  /* active application status (returning hero) */
+  .track-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 15px 16px; background: var(--surface-default); box-shadow: var(--shadow-sm); text-align: left; cursor: pointer; font-family: var(--font); transition: transform 0.15s; }
+  .track-card:hover { transform: translateY(-2px); border-color: var(--vert-accent); }
+  .track-card .tc-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--vert-accent); margin-bottom: 4px; }
+  .track-card .tc-h { font-size: 15px; font-weight: 600; color: var(--grey-100); }
+  .track-card .tc-sub { font-size: 12px; color: var(--text-low); font-weight: 500; margin-top: 2px; }
+  .stepper { display: flex; margin-top: 14px; }
+  .stepper .step { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; }
+  .stepper .step .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--grey-40); background: #fff; z-index: 1; }
+  .stepper .step.done .dot { background: var(--vert-accent); border-color: var(--vert-accent); }
+  .stepper .step.now .dot { border-color: var(--vert-accent); box-shadow: 0 0 0 4px var(--sparkle-20); }
+  .stepper .step::before { content: ''; position: absolute; top: 7px; left: -50%; width: 100%; height: 2px; background: var(--grey-40); z-index: 0; }
+  .stepper .step:first-child::before { display: none; }
+  .stepper .step.done::before, .stepper .step.now::before { background: var(--vert-accent); }
+  .stepper .step .lbl { font-size: 9px; font-weight: 600; color: var(--text-low); margin-top: 6px; text-align: center; line-height: 1.2; max-width: 58px; }
+  .stepper .step.now .lbl, .stepper .step.done .lbl { color: var(--grey-100); }
+
+  .entry-card { width: calc(100% - 2*var(--space-4)); margin: var(--space-3) var(--space-4) 0; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: var(--surface-ghost); cursor: pointer; transition: transform 0.15s; text-align: left; border: 1px solid var(--stroke-subtle); font-family: var(--font); }
+  .entry-card:hover { transform: translateY(-2px); border-color: var(--vert-accent); }
+  .entry-card .ec-ic { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; background: var(--vert-accent); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .entry-card .ec-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .entry-card .ec-title { font-size: 15px; font-weight: 600; color: var(--grey-100); }
+  .entry-card .ec-sub { font-size: 12px; font-weight: 500; color: var(--text-low); margin-top: 3px; line-height: 1.35; }
+
+  /* quick actions */
+  .qa-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: var(--space-3) var(--space-4) 0; }
+  .qa-tile { border: 1px solid var(--grey-40); border-radius: 12px; padding: 12px 8px; background: #fff; cursor: pointer; font-family: var(--font); display: flex; flex-direction: column; align-items: center; gap: 6px; transition: all 0.15s; }
+  .qa-tile:hover { border-color: var(--vert-accent); transform: translateY(-2px); }
+  .qa-tile .qa-ic { font-size: 20px; }
+  .qa-tile .qa-l { font-size: 11.5px; font-weight: 600; color: var(--grey-100); text-align: center; line-height: 1.2; }
+
+  /* suggested prompt chips (onboarding: shows what to ask) */
+  .prompt-hint { font-size: 11px; font-weight: 600; color: var(--text-low); letter-spacing: 0.4px; text-transform: uppercase; margin: var(--space-5) var(--space-4) var(--space-2); }
+  .prompt-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 0 var(--space-4) 4px; scrollbar-width: none; }
+  .prompt-scroll::-webkit-scrollbar { display: none; }
+  .prompt-chip { flex: 0 0 auto; background: var(--vert-accent-light); color: var(--vert-accent-dark); border: none; border-radius: 999px; padding: 9px 14px; font-family: var(--font); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: transform 0.15s; }
+  .prompt-chip:hover { transform: scale(1.03); }
+  .prompt-chip:active { transform: scale(0.97); }
+
+  /* ===== IN-CHAT: document checklist (the star element) ===== */
+  .doc-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 15px 16px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .doc-card .dc-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .doc-card .dc-title { font-size: 14px; font-weight: 600; color: var(--grey-100); }
+  .doc-card .dc-count { font-size: 11px; font-weight: 600; color: var(--vert-accent-dark); background: var(--vert-accent-light); padding: 3px 9px; border-radius: 999px; }
+  .doc-card .dc-progress { height: 5px; border-radius: 3px; background: var(--surface-ghost); margin: 8px 0 6px; overflow: hidden; }
+  .doc-card .dc-fill { height: 100%; background: var(--vert-accent); border-radius: 3px; transition: width 0.3s; }
+  .doc-item { display: flex; align-items: flex-start; gap: 11px; padding: 11px 0; border-bottom: 1px solid var(--stroke-minimal); }
+  .doc-item:last-child { border-bottom: none; }
+  .doc-tick { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--grey-40); background: #fff; flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: transparent; transition: all 0.15s; margin-top: 1px; }
+  .doc-item.ready .doc-tick { background: var(--success); border-color: var(--success); color: #fff; }
+  .doc-body { flex: 1; min-width: 0; }
+  .doc-name { font-size: 13.5px; font-weight: 600; color: var(--grey-100); line-height: 1.3; }
+  .doc-item.ready .doc-name { color: var(--text-low); text-decoration: line-through; text-decoration-color: rgba(0,0,0,0.25); }
+  .doc-eg { font-size: 11.5px; color: var(--text-low); font-weight: 500; margin-top: 2px; line-height: 1.4; }
+  .doc-remind { flex-shrink: 0; background: none; border: none; cursor: pointer; color: var(--grey-60); padding: 2px; border-radius: 8px; transition: all 0.15s; }
+  .doc-remind.on { color: var(--vert-accent); }
+  .doc-remind:hover { background: var(--surface-ghost); }
+  .doc-note { font-size: 11.5px; color: var(--text-low); font-weight: 500; background: var(--surface-ghost); border-radius: 10px; padding: 9px 11px; margin-top: 10px; line-height: 1.45; }
+
+  /* info card (fees/time) */
+  .info-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 15px 16px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .info-card .ic-h { font-size: 11px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: var(--vert-accent); margin-bottom: 10px; }
+  .info-grid { display: flex; gap: 10px; }
+  .info-tile { flex: 1; border: 1px solid var(--stroke-subtle); border-radius: 12px; padding: 11px; text-align: center; }
+  .info-tile.hi { border-color: var(--sparkle-40); background: var(--sparkle-20); }
+  .info-tile .it-l { font-size: 10.5px; font-weight: 600; color: var(--text-low); text-transform: uppercase; letter-spacing: 0.3px; }
+  .info-tile .it-time { font-size: 18px; font-weight: 700; color: var(--grey-100); margin: 4px 0 2px; }
+  .info-tile .it-fee { font-size: 12px; font-weight: 600; color: var(--vert-accent-dark); }
+
+  /* appointment picker */
+  .appt-card { align-self: stretch; background: #fff; border: 1px solid var(--stroke-subtle); border-radius: 16px; padding: 15px 16px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .appt-card .ap-h { font-size: 14px; font-weight: 600; color: var(--grey-100); margin-bottom: 4px; }
+  .appt-card .ap-sub { font-size: 11.5px; color: var(--text-low); font-weight: 500; margin-bottom: 12px; }
+  .appt-label { font-size: 11px; font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase; color: var(--vert-accent); margin: 10px 0 7px; }
+  .appt-opts { display: flex; flex-wrap: wrap; gap: 7px; }
+  .appt-opt { border: 1px solid var(--grey-40); background: #fff; border-radius: 999px; padding: 8px 13px; font-family: var(--font); font-size: 12.5px; font-weight: 600; color: var(--grey-100); cursor: pointer; transition: all 0.12s; }
+  .appt-opt.sel { background: var(--vert-accent); border-color: var(--vert-accent); color: #fff; }
+  .appt-opt.slot { min-width: 74px; text-align: center; }
+  .appt-confirm { width: 100%; margin-top: 14px; background: var(--vert-accent); color: #fff; border: none; border-radius: 999px; padding: 12px; font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .appt-confirm:disabled { opacity: 0.5; }
+
+  /* confirmation card */
+  .confirm-card { align-self: stretch; background: linear-gradient(135deg, #ecf7ff 0%, #fff 100%); border: 1px solid var(--sparkle-40); border-radius: 16px; padding: 16px; margin: 4px 0 8px; box-shadow: var(--shadow-sm); }
+  .confirm-card .cf-h { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--success); margin-bottom: 10px; }
+  .confirm-card .cf-when { font-size: 16px; font-weight: 600; color: var(--grey-100); }
+  .confirm-card .cf-where { font-size: 12.5px; color: var(--text-low); font-weight: 500; margin-top: 3px; }
+  .confirm-card .cf-actions { display: flex; gap: 8px; margin-top: 13px; }
+  .confirm-card .cf-btn { flex: 1; border: 1px solid var(--sparkle-40); background: #fff; border-radius: 999px; padding: 9px; font-family: var(--font); font-size: 12px; font-weight: 600; color: var(--vert-accent-dark); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(10px); background: var(--grey-100); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: 999px; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 200; max-width: 90%; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (min-width: 600px) { .phone-frame { box-shadow: var(--shadow-lg); border-radius: 32px; margin-top: 24px; height: calc(100vh - 48px); } body { background: var(--surface-moderate); } }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+
+  <!-- HOME -->
+  <div class="view active" id="view-home">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="window.location.href='index.html'" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="title-area"><div class="t1">Passport Sathi</div><div class="t2">Apply · appointment · documents · status</div></div>
+    </div>
+
+    <div class="view-body">
+      <div class="profile-bar">
+        <div class="pb-av">R</div>
+        <div class="pb-text"><div class="pb-name">Ravi Kumar</div><div class="pb-meta">Pune · fresh passport · 34 yrs</div></div>
+        <button class="pb-edit" onclick="showToast('Details reused to pre-fill forms — never submitted without you')">Edit</button>
+      </div>
+
+      <!-- active application status (returning) -->
+      <button class="track-card" onclick="checkStatus()">
+        <div class="tc-tag">📘 Your application · fresh passport</div>
+        <div class="tc-h">Appointment booked · 18 Jul, 10:15 AM</div>
+        <div class="tc-sub">Pune PSK, Camp · file no. PUN2026… · tap for full status</div>
+        <div class="stepper">
+          <div class="step done"><span class="dot"></span><span class="lbl">Applied</span></div>
+          <div class="step done"><span class="dot"></span><span class="lbl">Fee paid</span></div>
+          <div class="step now"><span class="dot"></span><span class="lbl">Appointment</span></div>
+          <div class="step"><span class="dot"></span><span class="lbl">Police check</span></div>
+          <div class="step"><span class="dot"></span><span class="lbl">Dispatched</span></div>
+        </div>
+      </button>
+
+      <button class="entry-card" onclick="openChat()">
+        <span class="ec-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h9l5 5v11a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M8 9h6M8 13h8M8 17h5"/></svg></span>
+        <span class="ec-text"><span class="ec-title">Naya passport banwana hai?</span><span class="ec-sub">Poochho kya documents chahiye, kitna time lagega, appointment book karo — sab yahin.</span></span>
+      </button>
+
+      <div class="qa-row">
+        <button class="qa-tile" onclick="startFresh()"><span class="qa-ic">🆕</span><span class="qa-l">Fresh passport</span></button>
+        <button class="qa-tile" onclick="openChat('renew')"><span class="qa-ic">🔁</span><span class="qa-l">Renewal</span></button>
+        <button class="qa-tile" onclick="checkStatus()"><span class="qa-ic">📍</span><span class="qa-l">Track status</span></button>
+      </div>
+
+      <!-- suggested prompts (onboarding: shows what to say) -->
+      <div class="prompt-hint">Try asking</div>
+      <div class="prompt-scroll">
+        <button class="prompt-chip" onclick="askDocs()">Kaunse documents chahiye?</button>
+        <button class="prompt-chip" onclick="askTime()">Kitna time aur kharcha lagega?</button>
+        <button class="prompt-chip" onclick="bookAppt()">Appointment book karo</button>
+        <button class="prompt-chip" onclick="askTatkal()">Tatkal mein ho sakta hai?</button>
+      </div>
+    </div>
+
+    <div class="gc-input-dock">
+      <div class="gc-input-wrap">
+        <div class="gc-input-text"><input type="text" placeholder='Poochho… "kaunse documents chahiye?"' readonly onclick="openChat()"></div>
+        <div class="gc-input-actions">
+          <div class="gc-input-left"><button class="gc-input-icon-btn" aria-label="Add" onclick="openChat()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11h-7V4a1 1 0 00-2 0v7H4a1 1 0 000 2h7v7a1 1 0 002 0v-7h7a1 1 0 000-2z"/></svg></button></div>
+          <div class="gc-input-right">
+            <button class="gc-input-icon-btn" aria-label="Voice" onclick="openChat()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1zm-3 10H9a1 1 0 000 2h6a1 1 0 000-2z"/></svg></button>
+            <button class="gc-input-speak-btn" onclick="openChat()"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1z"/></svg><span>Speak</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="view" id="view-chat">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showView('home')" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <div class="title-area"><div class="t1">Passport Sathi</div><div class="t2">Fresh passport · Pune</div></div>
+    </div>
+    <div class="guided-chat" id="chat"></div>
+    <div class="gc-input-dock">
+      <div class="dock-chips" id="dockChips"></div>
+      <div class="gc-input-wrap">
+        <div class="gc-input-text"><input type="text" placeholder="Reply or ask about your passport…" readonly onclick="chatAsk()"></div>
+        <div class="gc-input-actions">
+          <div class="gc-input-left"><button class="gc-input-icon-btn" aria-label="Add" onclick="chatAsk()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11h-7V4a1 1 0 00-2 0v7H4a1 1 0 000 2h7v7a1 1 0 002 0v-7h7a1 1 0 000-2z"/></svg></button></div>
+          <div class="gc-input-right">
+            <button class="gc-input-icon-btn" aria-label="Voice" onclick="chatAsk()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1zm-3 10H9a1 1 0 000 2h6a1 1 0 000-2z"/></svg></button>
+            <button class="gc-input-speak-btn" onclick="chatAsk()"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V5a3 3 0 00-6 0v7a3 3 0 003 3zm6-5a1 1 0 00-1 1v1a5 5 0 11-10 0v-1a1 1 0 10-2 0v1a7 7 0 1014 0v-1a1 1 0 00-1-1z"/></svg><span>Speak</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="shared/icons.js"></script>
+<script src="shared/multimodal.js?v=2"></script>
+<script src="shared/guided-chat.js?v=2"></script>
+<script>
+function showView(name) { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.getElementById('view-' + name).classList.add('active'); const b = document.querySelector('#view-' + name + ' .view-body'); if (b) b.scrollTop = 0; }
+function chat() { return document.getElementById('chat'); }
+
+/* persistent suggested prompts above the input (chat view) */
+const DOCK_PROMPTS = [
+  { t: 'Documents?', fn: 'askDocs' },
+  { t: 'Time & fees?', fn: 'askTime' },
+  { t: 'Book appointment', fn: 'bookAppt' },
+  { t: 'Tatkal?', fn: 'askTatkal' },
+  { t: 'Track status', fn: 'checkStatus' },
+];
+function renderDockChips() {
+  const d = document.getElementById('dockChips'); d.innerHTML = '';
+  DOCK_PROMPTS.forEach(p => { const b = document.createElement('button'); b.className = 'dock-chip'; b.textContent = p.t; b.onclick = () => window[p.fn](); d.appendChild(b); });
+}
+
+let started = false;
+function openChat(mode) {
+  showView('chat'); renderDockChips();
+  const c = chat();
+  if (!started) {
+    c.innerHTML = ''; started = true;
+    window.GC.appendAi(c, "Main aapka passport ka kaam aasaan kar deta hoon 📘 — documents, appointment, fees, status, sab. Kya poochhna hai? Niche se choose karo ya likho:");
+    setTimeout(() => {
+      window.GC.appendChips(c, [
+        { text: '📄 Kaunse documents chahiye?' },
+        { text: '⏱️ Kitna time aur kharcha?' },
+        { text: '📅 Appointment book karo' },
+      ], (chip) => {
+        window.GC.appendUser(c, chip.text.replace(/^[^\s]+\s/, ''));
+        if (chip.text.includes('documents')) renderDocs(c);
+        else if (chip.text.includes('time')) renderTime(c);
+        else renderAppt(c);
+      });
+    }, 700);
+  }
+}
+function startFresh() { started = false; openChat('fresh'); }
+
+/* ---- entry points from suggested prompts ---- */
+function askDocs()   { showView('chat'); renderDockChips(); started = true; const c = chat(); c.innerHTML=''; window.GC.appendUser(c, 'Kaunse documents chahiye?'); renderDocs(c); }
+function askTime()   { showView('chat'); renderDockChips(); started = true; const c = chat(); c.innerHTML=''; window.GC.appendUser(c, 'Kitna time aur kharcha lagega?'); renderTime(c); }
+function bookAppt()  { showView('chat'); renderDockChips(); started = true; const c = chat(); c.innerHTML=''; window.GC.appendUser(c, 'Appointment book karo'); renderAppt(c); }
+function askTatkal() { showView('chat'); renderDockChips(); started = true; const c = chat(); c.innerHTML=''; window.GC.appendUser(c, 'Tatkal mein ho sakta hai?');
+  window.GC.status(c, 'Tatkal rules check kar raha hoon', 900).then(() => { window.GC.appendAi(c, "Haan — Tatkal mein passport 3–5 din mein mil jaata hai (normal 30–45 din). Fees ₹3,500 (₹1,500 normal + ₹2,000 tatkal). Aapko sirf 2 extra documents chahiye — verification ke liye. Documents dekhoon?"); setTimeout(() => window.GC.appendChips(c, [{ text: 'Haan, documents dikhao' }, { text: 'Appointment book karo' }], (chip) => { window.GC.appendUser(c, chip.text); chip.text.includes('documents') ? renderDocs(c, true) : renderAppt(c); }), 900); }); }
+
+/* ---- Document checklist (interactive: tick off + set reminders) ---- */
+const DOCS = [
+  { name: 'Proof of present address', eg: 'Aadhaar / bijli bill / bank passbook / rent agreement', ready: true },
+  { name: 'Proof of date of birth', eg: 'Aadhaar / PAN / 10th marksheet / birth certificate', ready: true },
+  { name: 'Identity proof', eg: 'Aadhaar / Voter ID / PAN card', ready: false },
+  { name: 'Annexure / self-declaration', eg: 'Simple form — main aapke liye pre-fill kar dunga', ready: false },
+  { name: 'Recent passport-size photo', eg: 'PSK par bhi khinch jaati hai', ready: false },
+];
+function renderDocs(c, tatkal) {
+  window.GC.appendAi(c, tatkal ? "Tatkal ke liye yeh chahiye — ready wale ✓ hain, baaki tap karke tick karo aur reminder laga lo:" : "Fresh passport (adult) ke liye bas yeh chahiye. Jo ready hai use ✓ karo, baaki ke liye 🔔 reminder laga lo:");
+  setTimeout(() => {
+    const docs = tatkal ? DOCS.concat([{ name: 'Any 2 of: Voter ID, PAN, ration card, DL', eg: 'Tatkal verification ke liye extra', ready: false }]) : DOCS;
+    const card = document.createElement('div'); card.className = 'doc-card';
+    const readyN = docs.filter(d => d.ready).length;
+    card.innerHTML = `
+      <div class="dc-h"><span class="dc-title">Document checklist</span><span class="dc-count">${readyN} of ${docs.length} ready</span></div>
+      <div class="dc-progress"><span class="dc-fill" style="width:${Math.round(readyN/docs.length*100)}%"></span></div>
+      ${docs.map((d, i) => `
+        <div class="doc-item${d.ready ? ' ready' : ''}" data-i="${i}">
+          <button class="doc-tick" aria-label="Mark ready"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="doc-body"><div class="doc-name">${d.name}</div><div class="doc-eg">${d.eg}</div></div>
+          <button class="doc-remind" aria-label="Set reminder"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg></button>
+        </div>`).join('')}
+      <div class="doc-note">💡 Tip: original + ek photocopy dono le jaana. Address aur DOB ke liye Aadhaar akela kaafi hai.</div>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+
+    const count = card.querySelector('.dc-count'); const fill = card.querySelector('.dc-fill');
+    const refresh = () => { const items = card.querySelectorAll('.doc-item'); const r = card.querySelectorAll('.doc-item.ready').length; count.textContent = `${r} of ${items.length} ready`; fill.style.width = Math.round(r/items.length*100) + '%'; };
+    card.querySelectorAll('.doc-item').forEach(it => {
+      it.querySelector('.doc-tick').onclick = () => { it.classList.toggle('ready'); refresh(); };
+      it.querySelector('.doc-remind').onclick = (e) => { const b = e.currentTarget; b.classList.toggle('on'); showToast(b.classList.contains('on') ? 'Reminder set — main yaad dila dunga 🔔' : 'Reminder hataya'); };
+    });
+    setTimeout(() => window.GC.appendChips(c, [{ text: 'Sab ready hai — appointment book karo' }, { text: 'Time & fees batao' }], (chip) => { window.GC.appendUser(c, chip.text); chip.text.includes('appointment') ? renderAppt(c) : renderTime(c); }), 700);
+  }, 500);
+}
+
+/* ---- Time & fees ---- */
+function renderTime(c) {
+  window.GC.appendAi(c, "Yeh raha time aur kharcha — aap normal ya tatkal chun sakte ho:");
+  setTimeout(() => {
+    const card = document.createElement('div'); card.className = 'info-card';
+    card.innerHTML = `
+      <div class="ic-h">⏱️ Time &amp; fees · fresh passport</div>
+      <div class="info-grid">
+        <div class="info-tile"><div class="it-l">Normal</div><div class="it-time">30–45 din</div><div class="it-fee">₹1,500</div></div>
+        <div class="info-tile hi"><div class="it-l">Tatkal</div><div class="it-time">3–5 din</div><div class="it-fee">₹3,500</div></div>
+      </div>
+      <div class="doc-note" style="margin-top:12px">Police verification zaroori hai — normal mein baad mein, tatkal mein delivery ke baad. PSK par biometric ke liye ek baar jaana padega (yeh online nahi ho sakta).</div>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+    setTimeout(() => window.GC.appendChips(c, [{ text: '📄 Documents dikhao' }, { text: '📅 Appointment book karo' }], (chip) => { window.GC.appendUser(c, chip.text.replace(/^[^\s]+\s/, '')); chip.text.includes('Documents') ? renderDocs(c) : renderAppt(c); }), 700);
+  }, 500);
+}
+
+/* ---- Appointment booking ---- */
+let appt = { center: null, date: null, slot: null };
+function renderAppt(c) {
+  appt = { center: 'Pune PSK, Camp', date: null, slot: null };
+  window.GC.appendAi(c, "Chalo appointment book karte hain. Aapke paas ke Passport Seva Kendra, date aur slot chuno:");
+  setTimeout(() => {
+    const card = document.createElement('div'); card.className = 'appt-card';
+    card.innerHTML = `
+      <div class="ap-h">📅 Book appointment</div>
+      <div class="ap-sub">Biometric aur document verification ke liye — sirf ek visit.</div>
+      <div class="appt-label">Passport Seva Kendra</div>
+      <div class="appt-opts" data-grp="center">
+        <button class="appt-opt sel" data-v="Pune PSK, Camp">Pune PSK, Camp · 4 km</button>
+        <button class="appt-opt" data-v="Pune PSK, Hadapsar">Hadapsar · 11 km</button>
+      </div>
+      <div class="appt-label">Date</div>
+      <div class="appt-opts" data-grp="date">
+        <button class="appt-opt" data-v="Wed 15 Jul">Wed 15 Jul</button>
+        <button class="appt-opt" data-v="Thu 16 Jul">Thu 16 Jul</button>
+        <button class="appt-opt" data-v="Fri 18 Jul">Fri 18 Jul</button>
+      </div>
+      <div class="appt-label">Slot</div>
+      <div class="appt-opts" data-grp="slot">
+        <button class="appt-opt slot" data-v="9:45 AM">9:45 AM</button>
+        <button class="appt-opt slot" data-v="10:15 AM">10:15 AM</button>
+        <button class="appt-opt slot" data-v="11:30 AM">11:30 AM</button>
+        <button class="appt-opt slot" data-v="12:00 PM">12:00 PM</button>
+      </div>
+      <button class="appt-confirm" disabled>Pehle date &amp; slot chuno</button>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+    const cta = card.querySelector('.appt-confirm');
+    const upd = () => { cta.disabled = !(appt.date && appt.slot); if (!cta.disabled) cta.textContent = `Confirm — ${appt.date}, ${appt.slot}`; };
+    card.querySelectorAll('.appt-opts').forEach(grp => {
+      const g = grp.dataset.grp;
+      grp.querySelectorAll('.appt-opt').forEach(o => o.onclick = () => {
+        grp.querySelectorAll('.appt-opt').forEach(x => x.classList.remove('sel')); o.classList.add('sel'); appt[g] = o.dataset.v; upd();
+      });
+    });
+    cta.onclick = () => { cta.disabled = true; window.GC.appendUser(c, `${appt.center}, ${appt.date} ${appt.slot}`); window.GC.status(c, 'Slot book kar raha hoon', 1200).then(() => confirmAppt(c)); };
+  }, 500);
+}
+function confirmAppt(c) {
+  window.GC.appendAi(c, "Ho gaya! Appointment confirm — main ek din pehle aur us subah reminder bhej dunga. Documents checklist bhi saath rakh li hai. 🎉");
+  setTimeout(() => {
+    const card = document.createElement('div'); card.className = 'confirm-card';
+    card.innerHTML = `
+      <div class="cf-h"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Appointment confirmed</div>
+      <div class="cf-when">${appt.date} · ${appt.slot}</div>
+      <div class="cf-where">${appt.center} · file no. PUN2026114857 · ARN saved to MyJio</div>
+      <div class="cf-actions"><button class="cf-btn" onclick="showToast('Reminder set for a day before + that morning')">🔔 Remind me</button><button class="cf-btn" onclick="showToast('Added to your calendar')">📅 Calendar</button><button class="cf-btn" onclick="checkStatus()">📍 Status</button></div>`;
+    c.appendChild(card); c.scrollTop = c.scrollHeight;
+  }, 500);
+}
+
+/* ---- Status ---- */
+function checkStatus() {
+  showView('chat'); renderDockChips(); started = true; const c = chat(); c.innerHTML = '';
+  window.GC.appendUser(c, 'Meri application kahaan tak pahunchi?');
+  window.GC.status(c, 'Passport Seva se status le raha hoon', 1100).then(() => {
+    window.GC.appendAi(c, "Aapki fresh passport application abhi appointment stage par hai. Yeh poora status:");
+    setTimeout(() => {
+      const card = document.createElement('div'); card.className = 'track-card'; card.style.margin = '4px 0 8px'; card.style.alignSelf = 'stretch'; card.style.cursor = 'default';
+      card.innerHTML = `
+        <div class="tc-tag">📘 Fresh passport · file PUN2026114857</div>
+        <div class="tc-h">Next: PSK visit on 18 Jul, 10:15 AM</div>
+        <div class="tc-sub">Pune PSK, Camp · documents checklist saath le jaana</div>
+        <div class="stepper">
+          <div class="step done"><span class="dot"></span><span class="lbl">Applied</span></div>
+          <div class="step done"><span class="dot"></span><span class="lbl">Fee paid</span></div>
+          <div class="step now"><span class="dot"></span><span class="lbl">Appointment</span></div>
+          <div class="step"><span class="dot"></span><span class="lbl">Police check</span></div>
+          <div class="step"><span class="dot"></span><span class="lbl">Dispatched</span></div>
+        </div>`;
+      c.appendChild(card); c.scrollTop = c.scrollHeight;
+      setTimeout(() => window.GC.appendChips(c, [{ text: 'Documents checklist dikhao' }, { text: 'Appointment badalna hai' }], (chip) => { window.GC.appendUser(c, chip.text); chip.text.includes('Documents') ? renderDocs(c) : renderAppt(c); }), 700);
+    }, 500);
+  });
+}
+
+function chatAsk() {
+  const c = chat();
+  window.GC.appendUser(c, 'PSK jaana zaroori hai kya?');
+  setTimeout(() => window.GC.appendAi(c, "Haan — biometric (photo + fingerprint) ke liye Passport Seva Kendra ek baar jaana padta hai, yeh online nahi ho sakta. Baaki sab — form, fees, appointment, status — main yahin kara deta hoon. Main aapko checklist aur reminder ke saath ready kar dunga taaki ek hi visit mein kaam ho jaaye. 👍"), 500);
+}
+
+function showToast(t) { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => e.classList.remove('show'), 2200); }
+
+(function init() {
+  if (window.JDS && window.JDS.renderIcons) window.JDS.renderIcons();
+  const q = (new URLSearchParams(location.search).get('q') || '').toLowerCase();
+  if (q.includes('status') || q.includes('track')) setTimeout(checkStatus, 200);
+  else if (q.includes('appoint')) setTimeout(bookAppt, 200);
+  else if (q.includes('document') || q.includes('kaagaz')) setTimeout(askDocs, 200);
+  else if (q) setTimeout(() => openChat(), 200);
+})();
+</script>
+</body>
+</html>
