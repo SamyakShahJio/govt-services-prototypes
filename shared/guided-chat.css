@@ -712,12 +712,9 @@
   color: var(--grey-60);                     /* #b5b5b5 */
   opacity: 0.65;
 }
-.gc-input-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 43px;
-}
+/* Voice/attach controls removed for customer-validation build — the input pill
+   itself opens the guided flow on tap. Keeps the dock clean, no mic/Speak. */
+.gc-input-actions { display: none; }
 .gc-input-left  { display: flex; gap: 2px; }
 .gc-input-right { display: flex; gap: 8px; align-items: center; }
 .gc-input-icon-btn {

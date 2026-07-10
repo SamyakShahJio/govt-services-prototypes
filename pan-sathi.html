@@ -134,7 +134,7 @@
       </button>
 
       <div class="qa-row">
-        <button class="qa-tile" onclick="newPan()"><span class="qa-ic">🆕</span><span class="qa-l">Instant e-PAN</span></button>
+        <button class="qa-tile" onclick="newPan()"><span class="qa-ic">⚡</span><span class="qa-l">Instant e-PAN</span></button>
         <button class="qa-tile" onclick="correction()"><span class="qa-ic">✏️</span><span class="qa-l">Naam/DOB fix</span></button>
         <button class="qa-tile" onclick="downloadPan()"><span class="qa-ic">⬇️</span><span class="qa-l">Download e-PAN</span></button>
         <button class="qa-tile" onclick="linkAadhaar()"><span class="qa-ic">🔗</span><span class="qa-l">Aadhaar link</span></button>
@@ -203,7 +203,7 @@ function openChat() {
   const c = begin();
   window.GC.appendAi(c, "PAN ka kaam poora online ho jaata hai — koi visit nahi 💳. Kya karna hai?");
   setTimeout(() => window.GC.appendChips(c, [
-    { text: '🆕 Naya PAN (instant e-PAN)' },
+    { text: '⚡ Naya PAN (instant e-PAN)' },
     { text: '✏️ Naam / DOB correction' },
     { text: '⬇️ e-PAN download' },
   ], (chip) => { chip.text.includes('Naya') ? newPan() : chip.text.includes('correction') ? correction() : downloadPan(); }), 700);

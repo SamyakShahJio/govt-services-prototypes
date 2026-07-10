@@ -137,13 +137,13 @@
   <div class="view active" id="view-home">
     <div class="top-bar">
       <button class="icon-btn" onclick="window.location.href='index.html'" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-      <div class="title-area"><div class="t1">Bus Sathi</div><div class="t2">State buses, by voice</div></div>
+      <div class="title-area"><div class="t1">Bus Sathi</div><div class="t2">Book state buses</div></div>
     </div>
 
     <div class="view-body">
       <!-- upcoming booked trip (returning) -->
       <button class="trip-card" onclick="openTracking()">
-        <div class="tc-tag"><span class="dot"></span>Tomorrow · 6:15 AM · on its way</div>
+        <div class="tc-tag">Upcoming trip · tomorrow 6:15 AM</div>
         <div class="tc-route"><span class="tc-city">Surat</span><span class="tc-line"></span><span class="tc-city">Patna</span></div>
         <div class="tc-meta">For Ankit (brother) · UPSRTC AC · seat W3 · ₹120 · ticket on his WhatsApp</div>
         <span class="tc-track">📍 Track live →</span>
@@ -151,7 +151,7 @@
 
       <button class="entry-card" onclick="openSearch()">
         <span class="ec-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
-        <span class="ec-text"><span class="ec-title">Book a bus</span><span class="ec-sub">Bolo: "Surat se Pune kal subah ki bus" — main 3 best options dhoondh dunga.</span></span>
+        <span class="ec-text"><span class="ec-title">Book a bus</span><span class="ec-sub">e.g. "Surat se Pune kal subah ki bus" — main 3 best options dhoondh dunga.</span></span>
       </button>
 
       <div class="section-h">Travelling for</div>
@@ -170,7 +170,7 @@
 
     <div class="gc-input-dock">
       <div class="gc-input-wrap">
-        <div class="gc-input-text"><input type="text" placeholder='Bolo… "Surat se Pune kal subah ki bus"' readonly onclick="openSearch()"></div>
+        <div class="gc-input-text"><input type="text" placeholder='Poochho… "Surat se Pune kal subah ki bus"' readonly onclick="openSearch()"></div>
         <div class="gc-input-actions">
           <div class="gc-input-left"><button class="gc-input-icon-btn" aria-label="Add" onclick="openSearch()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11h-7V4a1 1 0 00-2 0v7H4a1 1 0 000 2h7v7a1 1 0 002 0v-7h7a1 1 0 000-2z"/></svg></button></div>
           <div class="gc-input-right">
